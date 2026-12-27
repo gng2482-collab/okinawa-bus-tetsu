@@ -709,8 +709,16 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ctx.font = 'bold 17px "Hiragino Maru Gothic ProN", sans-serif';
     // 右上のボタンの左どなりに固定（駅や案内の枠と重ならない場所）
     var half = (ctx.measureText(text).width + 20) / 2, a = Math.atan2(dy, dx);
-    var x = w / 2, y = 116;   // 真ん中の上、番の表示のすぐ下
-    if (matchMedia('(max-width: 1000px), (max-height: 520px)').matches) y = 108;
+    // 真ん中の上、番の表示のすぐ下（番の表示が2行になっても、かくれないように高さを測る）
+    var now = performance.now(), tb = document.getElementById('turn-banner');
+    if (!this._bnAt || now - this._bnAt > 400) { this._bnAt = now; this._bnY = tb && tb.offsetHeight ? tb.offsetTop + tb.offsetHeight + 26 : 108; }
+    var x = w / 2, y = this._bnY;
+    // 社長のセリフと重なる間は出さない（目的地は上の帯にも出ている）
+    for (var id in this.bubbles) {
+      var b = this.bubbles[id], q0 = b.box;
+      if (q0 && b.until > now && (q0[0] - this.camX) * this.zoom + w / 2 < x + half + 8 && (q0[2] - this.camX) * this.zoom + w / 2 > x - half - 8 &&
+        (q0[1] - this.camY) * this.zoom + h / 2 < y + 20 && (q0[3] - this.camY) * this.zoom + h / 2 > y - 20) { ctx.restore(); return; }
+    }
     var pw = this._pill(ctx, text, x, y, 17, '#d50000');
     // 札のふちから外へ三角の矢じり
     var hw = pw / 2 + 5, hh = 18, q = Math.min(hw / Math.max(0.001, Math.abs(Math.cos(a))), hh / Math.max(0.001, Math.abs(Math.sin(a))));

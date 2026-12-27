@@ -718,6 +718,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
 
   OkinawaBusGame.prototype._handleNodeHover = function (node, cx, cy) {
     var tip = this.el.tooltip;
+    if (matchMedia('(hover: none)').matches) node = null;   // 指でさわる画面では出さない（行き先ボタンにかぶさるため。駅をさわれば、くわしい画面が開く）
     if (!node || !this.state) {
       tip.style.display = 'none';
       if (this.phase === 'moving') this.renderer.previewPath = [];

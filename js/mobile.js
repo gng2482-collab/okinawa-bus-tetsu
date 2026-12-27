@@ -23,8 +23,23 @@
     function place() {
       var h = Math.max.apply(null, bars.map(function (e) { return e.offsetHeight; }));
       sc.style.setProperty('--m-bar', h + 'px');
+      // 行き先を選ぶ帯が高いときは、上の小さい地図をかくす（「大きく・小さく」のボタンに重なるため）
+      var mc = document.querySelector('.map-controls'), mb = mc && mc.parentNode;
+      if (mc) sc.classList.toggle('m-tight', mb.clientHeight - h - 108 - 95 < mc.offsetTop + mc.offsetHeight + 4);
     }
-    if (window.ResizeObserver) { var ro = new ResizeObserver(place); bars.forEach(function (e) { ro.observe(e); }); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(place); bars.forEach(function (e) { ro.observe(e); }); window.addEventListener('resize', place); }
+    // 2本指でつまんだとき、Safari のタブ一覧やページの拡大にならないようにする。ボタンの上でつまんでも、地図を拡大・縮小する
+    var pd0 = 0, inBox = function (e) { return e.target.closest && e.target.closest('.modal-box, .side-panel'); };
+    ['gesturestart', 'gesturechange'].forEach(function (k) { sc.addEventListener(k, function (e) { if (!inBox(e)) e.preventDefault(); }, { passive: false }); });
+    sc.addEventListener('touchstart', function (e) { if (e.touches.length > 1 && !inBox(e) && e.cancelable) e.preventDefault(); pd0 = 0; }, { passive: false });
+    sc.addEventListener('touchmove', function (e) {
+      if (e.touches.length < 2 || inBox(e)) return;
+      if (e.cancelable) e.preventDefault();
+      if ([].some.call(e.touches, function (t) { return t.target.id === 'map-canvas'; })) return;   // 地図の上は、地図が自分で受ける
+      var a = e.touches[0], b2 = e.touches[1], d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY);
+      if (pd0 > 0) window.OkinawaBusTetsu.game.renderer.zoomBy(d / pd0);
+      pd0 = d;
+    }, { passive: false });
     // 「ルール」「タイトルへ」「スタンプ帳」など、別の画面が開くものを押したら閉じる
     ['btn-help', 'btn-quit', 'btn-save', 'btn-stamps'].forEach(function (id) { document.getElementById(id).addEventListener('click', shut); });
   });

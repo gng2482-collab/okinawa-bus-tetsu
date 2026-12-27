@@ -20,7 +20,7 @@
   var feed = null, faces = null, mood = {}, seen = {}, queue = [], nextAt = 0, busy = 0, unread = 0, lastDay = '';
   function tab() { return document.body.classList.contains('side-info') ? 'info' : 'chat'; }
   // 右の欄が見えていて、「おしゃべり」が出ているか
-  function visible() { return tab() === 'chat' && !!feed && !matchMedia('(max-width: 1000px), (max-height: 520px)').matches; }
+  function visible() { return tab() === 'chat' && !!feed && !matchMedia('(max-width: 1000px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait)').matches; }
   function resting(st, p) {      // ふだんの顔：お金や順位で変わる
     if (p.money < 0) return 'c';
     if (st.binbougami.holderId === p.id) return 'w';

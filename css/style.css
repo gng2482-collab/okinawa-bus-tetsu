@@ -282,6 +282,7 @@ html, body {
 .game-screen {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;   /* iPad の Safari で、下がかくれないように */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1842,7 +1843,7 @@ k-r { display: inline; }
 .kids .turn-sub, .kids .map-legend, .kids .map-ctrl-btn span, .kids .chip { font-size: 15px; }
 .kids .map-ctrl-btn.mc-zoom span { font-size: 13px; }
 .kids .chip small { font-size: 12px; }
-@media (max-width: 1000px) { .kids .action-panel[style*="flex"] { grid-template-columns: 1.3fr 1fr 1fr; } .kids #btn-roll-dice { grid-column: auto; } .kids .map-ctrl-btn span { font-size: 10px; } .kids .chip { font-size: 14px; } }
+@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) { .kids .action-panel[style*="flex"] { grid-template-columns: 1.3fr 1fr 1fr; } .kids #btn-roll-dice { grid-column: auto; } .kids .map-ctrl-btn span { font-size: 10px; } .kids .chip { font-size: 14px; } }
 
 /* ==================== 右の「おしゃべり」と「順位・記録」（js/chat.js） ==================== */
 .side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 10px 8px; flex-shrink: 0; }
@@ -1881,7 +1882,7 @@ k-r { display: inline; }
 .m-chat { position: relative; } .m-chat.new::after { content: ''; position: absolute; right: 5px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: #ff5252; border: 2px solid #fff; }
 .kids .c-msg p { line-height: 2; font-size: 17px; }
 .kids .cf span, .kids .side-tabs button { line-height: 1.8; }
-@media (max-width: 1000px), (max-height: 520px) { .talk .fc { width: 66px; height: 66px; } .side-panel { display: flex; overflow: hidden; } }
+@media (max-width: 1000px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait) { .talk .fc { width: 66px; height: 66px; } .side-panel { display: flex; overflow: hidden; } }
 @media (max-width: 1360px) and (min-width: 1001px) { .cf .fc { width: 54px; } .c-msg .fc { width: 48px; height: 48px; } .c-msg p { font-size: 15.5px; } }
 @media (prefers-reduced-motion: reduce) { .cf .fc, .c-msg { animation: none !important; } }
 /* チュートリアルの有無（トップページ） */
@@ -1915,10 +1916,10 @@ k-r { display: inline; }
 .kids .coach-box p { line-height: 2; }
 @media (max-width: 700px) { .coach-box { padding: 12px 13px; gap: 10px; } .coach-box > img, .coach-box > .cb-em { width: 60px; height: 60px; } .cb-em { font-size: 34px; } .coach-box p { font-size: 17px; } }
 body:has(.coach.on) .map-tooltip { display: none !important; }
-@media (min-width: 1001px) { .tband { right: 318px; } }
-@media (max-width: 1000px) { .action-panel:has(#btn-use-card.tut-hide) .action-dice { grid-column: 1 / -1; } .action-panel:has(#btn-ride.tut-hide):not(:has(#btn-use-card.tut-hide)) .action-dice { grid-column: 1 / -1; } .action-panel:has(#btn-ride.tut-hide) .action-assets { grid-column: span 2; } }
+@media (min-width: 1101px), (min-width: 1001px) and (orientation: landscape) { .tband { right: 318px; } }
+@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) { .action-panel:has(#btn-use-card.tut-hide) .action-dice { grid-column: 1 / -1; } .action-panel:has(#btn-ride.tut-hide):not(:has(#btn-use-card.tut-hide)) .action-dice { grid-column: 1 / -1; } .action-panel:has(#btn-ride.tut-hide) .action-assets { grid-column: span 2; } }
 .slot .fc { width: 104px; height: 104px; border: 4px solid #fff; }
-@media (max-width: 1000px), (max-height: 520px) { .slot .fc { width: 76px; height: 76px; } }
+@media (max-width: 1000px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait) { .slot .fc { width: 76px; height: 76px; } }
 
 /* キングの登場は、絵を大きく */
 .modal-portrait-img[src*="king_"] { width: min(300px, 38vh); height: min(300px, 38vh); border-radius: 24px; }
@@ -1938,11 +1939,11 @@ body:has(.coach.on) .map-tooltip { display: none !important; }
 .koto-s em { display: block; font-style: normal; font-weight: 900; color: #ad1457; margin-top: 5px; }
 .ks-w { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; } .ks-w strong { font-size: 25px; color: #bf360c; } .ks-w span { font-size: 18px; font-weight: 800; }
 .ks-q { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
-.ks-q button { flex: 1 1 120px; min-height: 44px; font: 800 15px inherit; font-family: inherit; background: #fff; border: 2px solid #ffca28; border-radius: 10px; padding: 6px 8px; cursor: pointer; color: #263238; }
+.ks-q button { flex: 1 1 120px; min-height: 44px; font-family: inherit; font-size: 15px; font-weight: 800; background: #fff; border: 2px solid #ffca28; border-radius: 10px; padding: 6px 8px; cursor: pointer; color: #263238; }
 .ks-q button.q-ok { background: #c8e6c9; border-color: #2e7d32; } .ks-q button.q-ng { background: #ffcdd2; border-color: #c62828; }
 @keyframes kotoIn { from { transform: scale(.94); opacity: 0; } }
 .book-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-.book-tabs button { flex: 1; min-height: 44px; font: 800 16px inherit; font-family: inherit; border: 2px solid #b0bec5; border-radius: 12px; background: #f5f7f9; color: #455a64; cursor: pointer; }
+.book-tabs button { flex: 1; min-height: 44px; font-family: inherit; font-size: 16px; font-weight: 800; border: 2px solid #b0bec5; border-radius: 12px; background: #f5f7f9; color: #455a64; cursor: pointer; }
 .book-tabs button.on { background: #0277bd; border-color: #0277bd; color: #fff; }
 .kotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px; }
 .koto { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 6px 8px; text-align: center; color: #b0bec5; }
@@ -1960,3 +1961,13 @@ body:has(.coach.on) .map-tooltip { display: none !important; }
 .tag-gen { font-size: 11px; font-weight: 800; background: #ffe0b2; color: #bf360c; border-radius: 6px; padding: 1px 6px; margin-left: 5px; }
 .setup-note { font-size: 13px; color: #546e7a; margin: 6px 0 0; }
 @media (max-width: 600px) { .kotos { grid-template-columns: 1fr 1fr; } .koto b { font-size: 15.5px; } .book-tabs button { padding: 4px; font-size: 15px; } .kids .kotos { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } }
+
+/* iPad などの Safari：ボタンの文字が、ひとりでに青くならないように */
+button { color: inherit; }
+/* 指でさわる画面では、小さいボタンも44以上の高さにする */
+@media (pointer: coarse) { .btn-buy-prop, .btn-use-card-item, .btn-sell-chip, .side-tabs button { min-height: 44px; } }
+/* iPad の横向き：上の帯で、目的地の名前がつぶれないように */
+@media (max-width: 1300px) { .hud-brand { display: none; } .hud-right { gap: 5px; } .hud-right .hud-btn { padding-left: 7px; padding-right: 7px; } }
+@media (min-width: 1201px) and (max-width: 1300px) { .action-panel { left: calc(50% - 45px); } }
+/* Safari では、行数をかぎる指定とふりがなを重ねると漢字が消えるので、こどもモードでは行数をかぎらない */
+.kids .turn-sub { display: block; overflow: visible; }
