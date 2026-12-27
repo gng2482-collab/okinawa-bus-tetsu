@@ -9,7 +9,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   // id: [絵, 題, 文, [手堅い案, 結果の文, 効果], [勝負の案, 成功率, 成功の文, 効果, 失敗の文, 効果]]
   // 効果：m=お金（万円。年が進むと増える） card=カード1枚 g=必殺技ゲージ half=次の物件が半額 guard=守り（ターン数）
   ns.SPOTS = {
-    shuri: ['🏯', '首里城の瓦ひろい', '復興を手伝う人をさがしているそうです。', ['瓦を1枚きふする', '「にふぇーでーびる！」城のシーサーが見守ってくれることに。', { guard: 3 }], ['お城の前で琉舞をおどる', 0.55, '拍手かっさい！ おひねりが山ほど！', { m: 1800 }, '足がもつれて、すってんころり。', { m: -300 }]],
+    shuri: ['🧱', '首里城の瓦ひろい', '復興を手伝う人をさがしているそうです。', ['瓦を1枚きふする', '「にふぇーでーびる！」城のシーサーが見守ってくれることに。', { guard: 3 }], ['お城の前で琉舞をおどる', 0.55, '拍手かっさい！ おひねりが山ほど！', { m: 1800 }, '足がもつれて、すってんころり。', { m: -300 }]],
     makishi: ['🛍️', '国際通りの客引き', 'お店のおばぁが「見ていきなさいね〜」と手まねき。', ['おみやげを仕入れる', '島とうがらしが飛ぶように売れた！', { m: 900 }], ['ねぎり勝負をいどむ', 0.5, 'おばぁが根負け。次の買い物が半額に！', { half: 1 }, 'おばぁの勝ち。いっぱい買わされた…', { m: -500 }]],
     itoman_bt: ['🐟', '糸満のセリ市', '大きなマグロがドーン！ とセリに出ています。', ['小魚をまとめ買い', '食堂に売って、ほどよいもうけ。', { m: 800 }], ['マグロに大勝負！', 0.5, '極上のトロだった！ 大もうけ！', { m: 2600 }, 'せりで熱くなりすぎた…', { m: -900 }]],
     okinawa_world: ['🐍', 'ハブとにらめっこ', 'ガラスごしに、ハブと目が合いました。', ['そっと目をそらす', 'ハブに気に入られた？ 度胸がついた。', { g: 2 }], ['にらめっこで勝負', 0.5, 'ハブが先に目をそらした！ 伝説の社長だ！', { m: 1500, g: 2 }, 'ハブは、まばたきしない生き物だった…', { m: -300 }]],
@@ -18,7 +18,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     chatan: ['🎡', '夕日のサンセットビーチ', '海も空もまっ赤。人が集まってきました。', ['夕日をながめる', '心がすっきり。次の一手が見えた！', { g: 2 }], ['路上ライブを開く', 0.55, 'アンコールの嵐！', { m: 1700 }, '三線の弦が切れた…', { m: -300 }]],
     koza: ['🎸', 'コザのロックの夜', 'ライブハウスから爆音がひびきます。', ['客席で盛り上がる', 'となりの席の人がカードをくれた！', { card: 1 }], ['ステージに飛び入り', 0.5, '伝説の一夜になった！', { m: 2200, g: 1 }, 'アンプがこわれて弁償…', { m: -700 }]],
     kodomo: ['🦁', 'ライオンのお昼寝', '飼育員さんがエサやりを手伝ってほしいそうです。', ['ゾウにエサをあげる', 'ゾウが鼻でなでてくれた。元気百倍！', { g: 3 }], ['ライオンと記念写真', 0.6, '迫力の1枚がポスターに採用！', { m: 1600 }, 'ほえられて、カメラを落とした…', { m: -400 }]],
-    zanpa: ['🗼', '残波岬の灯台', 'のぼると、水平線がぐるりと見えます。', ['のんびり海をながめる', 'いい風。バスも快調！', { g: 2 }], ['岬で大声大会', 0.5, '海のむこうまで届いて優勝！', { m: 1700 }, '波の音に負けた…', { m: 0 }]],
+    zanpa: ['🌊', '残波岬の灯台', 'のぼると、水平線がぐるりと見えます。', ['のんびり海をながめる', 'いい風。バスも快調！', { g: 2 }], ['岬で大声大会', 0.5, '海のむこうまで届いて優勝！', { m: 1700 }, '波の音に負けた…', { m: 0 }]],
     onna_eki: ['🍧', '山もりマンゴーかき氷', '「大食いチャレンジ、やってみる？」', ['ふつう盛りを味わう', '甘くてしあわせ。力がわいてきた！', { g: 2 }], ['超特大にいどむ', 0.5, '完食！ 賞金ゲット！', { m: 1900 }, '頭がキーン… 降参！', { m: -400 }]],
     kin: ['🌮', 'タコライス早食い', 'タコライスが生まれた町で、大盛り大会です。', ['味わって食べる', 'お店の人と仲よくなってカードをもらった！', { card: 1 }], ['大盛りで出場', 0.5, '優勝！ 店に写真がかざられた！', { m: 1800 }, 'チーズの海にしずんだ…', { m: -300 }]],
     churaumi: ['🐋', 'ジンベエザメの水槽', '大水槽の前で、みんなが上を見上げています。', ['静かに見とれる', '心がおだやかに。貧乏神もよりつかない！', { guard: 3 }], ['バスツアーを売りこむ', 0.6, '予約がどっさり入った！', { m: 2200 }, '見とれて、売るのを忘れた…', { m: 0 }]],
@@ -35,7 +35,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     zamami: ['🐳', 'クジラを待つ船', '海がしずかです。クジラはあらわれるでしょうか。', ['のんびり待つ', '遠くに潮ふきが見えた！', { g: 2 }], ['歌でよびかける', 0.45, 'ザッパーン！ 大ジャンプ！！', { m: 2300, g: 1 }, 'トビウオが歌に合わせてはねた。', { m: 0 }]],
     aka: ['🦌', 'ケラマジカのおじぎ', '道のまん中に、シカが立っています。', ['おじぎを返す', 'シカが道をゆずってくれた。守られている気がする。', { guard: 3 }], ['そっと後をつける', 0.5, 'ひみつの展望台を発見！', { m: 1600 }, '見うしなって日がくれた…', { m: 0 }]],
     kume_eef: ['🐢', 'ウミガメの浜', '砂の上に、カメの足あとがあります。', ['足あとを消さず見守る', '夜、子ガメがいっせいに海へ！', { g: 3 }], ['浜のそうじ大会を開く', 0.7, '浜がピカピカ！ 表彰された！', { m: 1500 }, '宝の地図… と思ったらチラシだった。', { m: 0 }]],
-    mdaito: ['🎋', '絶海のサトウキビ畑', 'ようこそ、本島からはるか東の島へ！', ['収穫を手伝う', 'お礼に黒糖をどっさり！', { m: 2200 }], ['大東寿司で宴会', 0.65, '島じゅうの人と友だちに！', { m: 4000, g: 2 }, '楽しすぎて、財布がからっぽ…', { m: -800 }]],
+    mdaito: ['🌾', '絶海のサトウキビ畑', 'ようこそ、本島からはるか東の島へ！', ['収穫を手伝う', 'お礼に黒糖をどっさり！', { m: 2200 }], ['大東寿司で宴会', 0.65, '島じゅうの人と友だちに！', { m: 4000, g: 2 }, '楽しすぎて、財布がからっぽ…', { m: -800 }]],
     kdaito: ['⛏️', '石づくりの遺跡', 'リン鉱石でにぎわった時代の跡です。', ['静かに見学', '歴史の重みを感じた。', { g: 4 }], ['島の釣り名人に弟子入り', 0.55, '巨大マグロを釣り上げた！', { m: 4200 }, '竿ごと海へ…', { m: -700 }]],
     hirara: ['🥭', '完熟マンゴーの朝市', '甘い香りに、足が止まります。', ['1箱おみやげに', '高く買ってくれる人がいた！', { m: 1000 }], ['目かくし味くらべ', 0.5, '全問正解！ マンゴー大使に！', { m: 2000 }, 'それはパパイヤだった…', { m: -200 }]],
     maehama: ['🏊', '白い砂浜の大会', '島をぐるっと回るレースの日です。', ['水くみボランティア', '選手から「ありがとう！」の大合唱。', { g: 3 }], ['飛び入り参加', 0.4, 'まさかの完走！ 感動の涙！', { m: 2700 }, '100メートルで足がつった…', { m: 0 }]],
@@ -68,10 +68,13 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var s = ns.SPOTS[node.id];
     if (!s || p.spots[node.id]) return;
     p.spots[node.id] = 1;
+    await this._playSpot(p, node, s, 'ご当地イベント');
+  };
+  P._playSpot = async function (p, node, s, label) {
     var risky, ok, fx, text;
     if (p.isHuman) {
       ns.sound.stamp();
-      risky = await this._askSpot(s, node);
+      risky = await this._askSpot(s, node, label);
     } else risky = Math.random() < 0.5;
     ok = !risky || Math.random() < s[4][1];
     text = !risky ? s[3][1] : ok ? s[4][2] : s[4][4];
@@ -83,9 +86,9 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       await this.showEventModal({ badge: s[0] + ' ' + s[1], title: risky ? (ok ? '大成功！！' : 'ざんねん…！') : 'いい時間でした', body: '<p class="quest-talk">' + text + '</p>' + (fx.length ? '<div class="event-list">' + fx.join('<br>') + '</div>' : ''), buttonText: ok ? 'やったー！' : 'なんくるないさ〜' });
     } else await this._delay(500);
   };
-  P._askSpot = function (s, node) {
+  P._askSpot = function (s, node, label) {
     var self = this, pct = Math.round(s[4][1] * 100);
-    this._showRawModal('<div class="modal-header spot-header"><div class="modal-badge">❗ ご当地イベント・' + node.shortName + '</div><h2>' + s[0] + ' ' + s[1] + '</h2></div><div class="modal-body"><p class="quest-talk">' + s[2] + '</p><div class="choice-list">' +
+    this._showRawModal('<div class="modal-header spot-header"><div class="modal-badge">❗ ' + label + '・' + node.shortName + '</div><h2>' + (label === 'ご当地イベント' && ns.icon(ns.LANDMARK(node.id), 56) || s[0]) + ' ' + s[1] + '</h2></div><div class="modal-body"><p class="quest-talk">' + s[2] + '</p><div class="choice-list">' +
       '<button class="choice-btn" data-s="0">🍀 ' + s[3][0] + '<br><small>かならずいいことがある</small></button>' +
       '<button class="choice-btn" data-s="1">🔥 ' + s[4][0] + '<br><small>成功率 ' + pct + '%。うまくいけば大きい！</small></button></div></div>');
     return new Promise(function (res) {
@@ -99,7 +102,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   ns.PROJECTS = [
     ['naha_bt', '那覇ベイ・スカイトレイン', '🚝', 50000], ['itoman_bt', '海人シーフードワールド', '🦐', 70000], ['ie_port', 'タッチュー空中ブランコ', '🎠', 70000], ['chatan', '沖縄縦断鉄道', '🚆', 240000], ['koza', 'コザ・ロックドーム', '🏟️', 80000], ['hetona_bt', 'やんばる樹上ホテル', '🛖', 80000],
     ['nago_bt', '美ら海ロープウェイ', '🚡', 100000], ['kume_port', 'ケラマ海中トンネル', '🐠', 150000], ['hirara', '宮古メガクルーズ港', '🛳️', 200000], ['ishigaki_port', '南ぬ島 海上鉄道', '🚆', 300000], ['mdaito', '大東宇宙港', '🚀', 400000], ['sea_tomari_mdaito_4', '海底都市リュウグウ', '🏰', 500000]
-  ].map(function (a) {
+  ].filter(function (a) { return ns.NODE_MAP[a[0]]; }).map(function (a) {
     var j = { id: 'pj_' + a[0], nodeId: a[0], name: a[1], icon: a[2], base: a[3], price: a[3], rate: 25, category: 'project', stationName: ns.NODE_MAP[a[0]].name };
     ns.PROPERTY_MAP[j.id] = j;
     return j;
@@ -120,7 +123,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     this.addLog('🏗️ ' + p.name + 'が夢の大事業「' + j.icon + ' ' + j.name + '」を完成させた！！', 'goal');
     this.updateHUD();
     ns.sound.goal();
-    this.renderer.focusNode(j.nodeId, 0.92);
+    this.renderer.focusNode(j.nodeId, ns.ZOOM);
     this.renderer.addConfetti(n.x, n.y, 110);
     await this._cutIn(ns.CHARACTERS[p.id].avatar, j.icon + ' ' + j.name + ' 完成！！', ns.CHARACTERS[p.id].color);
     await this.showEventModal({ badge: '🏗️ 夢の大事業', title: j.icon + ' ' + j.name + ' 完成！！', body: '<p class="quest-talk">' + n.shortName + 'に新しい名所が生まれました！</p><p>' + p.name + 'に、毎年 <strong>＋' + yen(Math.round(j.price * j.rate / 100)) + '</strong> の収入が入ります。地図にも大きくのります。</p><p class="sub-note">⚡ 完成のお祝いで、必殺技ゲージが満タンに！</p>', buttonText: p.isHuman ? '夢がかなった！' : 'すごい…！' });
@@ -168,15 +171,15 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var W = ns.WORLD_WIDTH, H = ns.WORLD_HEIGHT, l = Object.keys(p.stamps).map(function (id) { return ns.NODE_MAP[id]; }).filter(Boolean), km = 0, far = null, fd = -1, c = ns.CHARACTERS[p.id].color, home = ns.NODE_MAP.naha_bt;
     if (l.length < 2) return '';
     l.forEach(function (n, i) {
-      if (i) km += Math.hypot(n.x - l[i - 1].x, n.y - l[i - 1].y) / 44;
-      var d = Math.hypot(n.x - home.x, n.y - home.y) / 44;
+      if (i) km += ns.km(n, l[i - 1]);
+      var d = ns.km(n, home);
       if (d > fd) { fd = d; far = n; }
     });
     var lands = ns.REGIONS.filter(function (r) { return p.regions[r]; }).length;
-    return '<h3 class="section-sub">🗺️ ' + p.name + 'の旅のふりかえり</h3><svg class="memory-map" viewBox="0 0 ' + W + ' ' + H + '"><image href="assets/map/overview.jpg" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>' +
+    return '<h3 class="section-sub">🗺️ ' + p.name + 'の旅のふりかえり</h3><svg class="memory-map" viewBox="0 0 ' + W + ' ' + H + '"><image href="assets/map/overview.webp" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>' + ns.insetSvg() +
       '<polyline points="' + l.map(function (n) { return Math.round(n.x) + ',' + Math.round(n.y); }).join(' ') + '" fill="none" stroke="#fff" stroke-width="110" stroke-opacity="0.75" stroke-linejoin="round"/>' +
       l.map(function (n) { return '<circle cx="' + Math.round(n.x) + '" cy="' + Math.round(n.y) + '" r="190" fill="' + c + '" stroke="#fff" stroke-width="60"/>'; }).join('') + '</svg>' +
-      '<div class="event-list">🚌 訪れたバス停 <strong>' + l.length + 'か所</strong>、' + lands + 'の地域をめぐりました。訪れた順に結ぶと <strong>約' + Math.round(km).toLocaleString('ja-JP') + 'km</strong>！' + (fd > 30 ? '<br>🧭 いちばん遠くは <strong>' + far.name + '</strong>（那覇から約' + Math.round(fd) + 'km）' : '') + '<br>🎯 一番乗り ' + p.goalCount + '回　📦 配達 ' + p.questsDone + '件　❗ ご当地イベント ' + Object.keys(p.spots).length + 'か所</div>';
+      '<div class="event-list">🚌 訪れたバス停 <strong>' + l.length + 'か所</strong>、' + lands + 'の地域をめぐりました。訪れた順に結ぶと <strong>約' + Math.round(km).toLocaleString('ja-JP') + 'km</strong>！' + (fd > 30 ? '<br>🧭 いちばん遠くは <strong>' + far.name + '</strong>（那覇から約' + Math.round(fd) + 'km）' : '') + '<br>🎯 一番乗り ' + p.goalCount + '回　❗ ご当地イベント ' + Object.keys(p.spots).length + 'か所</div>';
   };
 
   // ---------- 称号（ずっと残る） ----------
@@ -185,7 +188,6 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   ns.TITLES = [
     ['goal1', '🎯', 'はじめの一歩', '目的地に一番乗りする', function (p) { return p.goalCount >= 1; }],
     ['goal5', '🚩', 'ゴールハンター', '1回のゲームで5回一番乗り', function (p) { return p.goalCount >= 5; }],
-    ['quest5', '📦', '島の宅配王', '1回のゲームで配達5件', function (p) { return p.questsDone >= 5; }],
     ['spot5', '❗', '寄り道上手', '1回のゲームでご当地イベント5か所', function (p) { return Object.keys(p.spots).length >= 5; }],
     ['spot15', '🗺️', '沖縄まるごと通', '1回のゲームでご当地イベント15か所', function (p) { return Object.keys(p.spots).length >= 15; }],
     ['quiz5', '🎓', 'うちなー博士', '1回のゲームでクイズ5問正解', function (p) { return (p.quizOk || 0) >= 5; }],
@@ -201,7 +203,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ['oku10', '💰', '10億円社長', '総資産10億円', function (p, st) { return ns.calcTotalAssets(st, p) >= 100000; }],
     ['oku50', '💎', '50億円社長', '総資産50億円', function (p, st) { return ns.calcTotalAssets(st, p) >= 500000; }],
     ['fish', '🎣', '釣り図鑑コンプリート', '魚を全種類釣る（何回かかってもよい）', function (p, st, r) { return ns.FISH.every(function (f) { return r.fish[f[0]]; }); }],
-    ['allst', '👑', '沖縄全島制覇', '全部のバス停を訪れる（何回かかってもよい）', function (p, st, r) { return ns.STATIONS.every(function (s) { return r.st[s.id]; }); }],
+    ['allst', '👑', '沖縄全島制覇', '沖縄県の全部のバス停を訪れる（何回かかってもよい）', function (p, st, r) { return ns.STATIONS.every(function (s) { return s.isAbroad || r.st[s.id]; }); }],
     ['win', '🏆', '沖縄いちの社長', '優勝する', function (p, st, r, end) { return !!(end && end.win); }],
     ['winhard', '🔥', '最強のバス王', 'COMが「つよい」のとき、3年以上のゲームで優勝する', function (p, st, r, end) { return !!(end && end.win && st.difficulty === 'hard' && st.totalYears >= 3 && st.players.some(function (q) { return !q.isHuman; })); }]
   ];

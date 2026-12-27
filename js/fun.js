@@ -1,4 +1,4 @@
-// 沖縄バス鉄 - 船と飛行機の移動・依頼・スタンプ・必殺技・ミニゲーム・会話・記録帳
+// 沖縄バス鉄 - 船と飛行機の移動・スタンプ・必殺技・ミニゲーム・会話・記録帳
 (function (ns) {
   var P = ns.Game.prototype;
   var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
@@ -7,10 +7,10 @@
   var REC_KEY = 'okinawa_bus_tetsu_record';
 
   ns.TYPHOON_REGIONS = ['那覇', '慶良間・久米', '宮古', '八重山', '大東', '北部離島'];
-  ns.REGIONS = ['那覇', '南部', '中部', '北部', 'やんばる', '北部離島', '慶良間・久米', '大東', '宮古', '八重山', '海の上'];
+  ns.REGIONS = ['那覇', '南部', '中部', '北部', 'やんばる', '北部離島', '慶良間・久米', '大東', '宮古', '八重山', '海の上', '奄美', '本土', 'アジア', '世界'];
   var REGION_INFO = {
-    '那覇': ['🏯', '琉球王国の都へ'], '南部': ['🌾', '祈りと海人の里'], '中部': ['🎸', 'チャンプルー文化の街'], '北部': ['🐋', '美ら海リゾート'], 'やんばる': ['🌳', '世界自然遺産の森'],
-    '北部離島': ['⛰️', 'タッチューと古王の島'], '慶良間・久米': ['🐢', 'ケラマブルーの海'], '大東': ['🎋', '絶海の孤島！ 沖縄のはるか東'], '宮古': ['🏖️', '東洋一の白い砂浜'], '八重山': ['🐃', '日本の南と西の果て'], '海の上': ['🎣', '海の上にも駅がある！']
+    '那覇': ['🌺', '琉球王国の都へ'], '南部': ['🌾', '祈りと海人の里'], '中部': ['🎸', 'チャンプルー文化の街'], '北部': ['🐋', '美ら海リゾート'], 'やんばる': ['🌳', '世界自然遺産の森'],
+    '北部離島': ['⛰️', 'タッチューと古王の島'], '慶良間・久米': ['🐢', 'ケラマブルーの海'], '大東': ['🌾', '絶海の孤島！ 沖縄のはるか東'], '宮古': ['🏖️', '東洋一の白い砂浜'], '八重山': ['🐃', '日本の南と西の果て'], '海の上': ['🎣', '海の上にも駅がある！'], '奄美': ['🌿', '琉球と通じ合う、北の島々'], '本土': ['🗾', '海をこえて、本土へ'], 'アジア': ['🌏', '琉球の船がめざした海の先'], '世界': ['🌎', '世界のウチナーンチュに会いに行こう']
   };
 
   // ---------- 必殺技 ----------
@@ -35,9 +35,7 @@
       p.spots = p.spots || {};
       p.regions = p.regions || {};
       p.regionDone = p.regionDone || {};
-      p.questsDone = p.questsDone || 0;
       p.fishTotal = p.fishTotal || 0;
-      p.quest = p.quest || null;
       p.regions[ns.NODE_MAP[p.nodeId].region] = 1;
       p.stamps[p.nodeId] = 1;
     });
@@ -52,11 +50,6 @@
   P._turnStart = function (p) {
     p.gauge = Math.min(GAUGE, p.gauge + 1);
     if (p.guard > 0) p.guard--;
-    if (p.quest && this._monthNo() > p.quest.until) {
-      this.addLog('📦 ' + p.name + 'の依頼「' + p.quest.item + '」は期限切れ…', 'bad');
-      p.quest = null;
-    }
-    if (!p.isHuman && !p.quest) p.quest = this._makeQuests(p)[0];
     this._turnShow(p);
     this._bgm();
     this.updateHUD();
@@ -164,10 +157,10 @@
   // ---------- 移動（バス・船・飛行機） ----------
   P._travel = async function (p, toId) {
     var from = p.nodeId, e = ns.getEdge(from, toId), r = this.renderer, fast = this._rate(), ms;
-    if (e.kind === 'air') ms = Math.max(650, Math.min(1500, e.len * 0.16));
-    else if (e.kind === 'sea') ms = Math.max(420, Math.min(1200, 260 + e.len * 0.3));
-    else ms = Math.max(210, Math.min(520, e.len * 1.9));
-    if (!r.lockCam) r.targetZoom = Math.max(0.1, Math.min(0.92, e.kind === 'air' || e.kind === 'sea' ? 900 / e.len : 0.92));
+    if (e.kind === 'air') ms = Math.max(1000, Math.min(2000, e.len * 0.24));
+    else if (e.kind === 'sea') ms = Math.max(800, Math.min(1700, 420 + e.len * 0.45));
+    else ms = Math.max(480, Math.min(950, e.len * 4));
+    if (!r.lockCam) r.targetZoom = Math.max(0.1, Math.min(ns.ZOOM, e.kind === 'air' || e.kind === 'sea' ? 900 / e.len : ns.ZOOM));
     var kind0 = this._lastKind;
     this._lastKind = e.kind;
     if (!kind0 && /^(road|bridge|hw)$/.test(e.kind)) ns.sound.bus();
@@ -178,7 +171,7 @@
     if (e.kind === "air" || e.kind === "sea") this._bgm();
   };
 
-  // 通った道のりの精算：運賃・スタンプ・依頼・上陸・貧乏神
+  // 通った道のりの精算：運賃・高速料金・スタンプ・上陸・貧乏神
   P._settleWalk = async function (p, path) {
     this._lastKind = null;
     var fare = round100(ns.pathFare(path) * Math.max(1, this._eco() * 0.6)), n = ns.NODE_MAP[p.nodeId];
@@ -187,9 +180,27 @@
       this.renderer.addFloatingText(n.x, n.y + 26, '✈️ 運賃 -' + yen(fare), '#ffcc80');
       this.addLog('✈️ ' + p.name + 'は飛行機で移動！ 運賃 ' + yen(fare), 'info');
     }
+    // 高速道路：入るたびに、総資産の5%の通行料。つづけて走っているあいだは、もう取られない
+    var toll = this._tollDue(p, path), last = path.length > 1 && ns.getEdge(path[path.length - 2], path[path.length - 1]);
+    if (toll > 0) {
+      p.money -= toll;
+      this.renderer.addFloatingText(n.x, n.y + 26, '🛣️ 高速料金 -' + yen(toll), '#ffcc80');
+      this.addLog('🛣️ ' + p.name + 'は高速道路を利用！ 通行料は総資産の5%で ' + yen(toll), 'info');
+    }
+    if (last) p.onHw = last.kind === 'hw';
     await this._checkPassByBinbougami(p, path.slice(1));
     for (var i = 0; i < path.length; i++) await this._visit(p, ns.NODE_MAP[path[i]]);
     this.updateHUD();
+  };
+
+  P._tollDue = function (p, path) {
+    var on = !!p.onHw, times = 0;
+    for (var i = 1; i < path.length; i++) {
+      var e = ns.getEdge(path[i - 1], path[i]), hw = !!e && e.kind === 'hw';
+      if (hw && !on) times++;
+      on = hw;
+    }
+    return times ? round100(Math.max(0, ns.calcTotalAssets(this.state, p)) * 0.05 * times) : 0;
   };
 
   P._visit = async function (p, n) {
@@ -215,8 +226,11 @@
         if (p.isHuman) this.showToast('📔 スタンプ' + c + '個達成！ +' + yen(b) + (card ? '＋' + ns.CARDS[card].name : ''));
       }
       var all = ns.STATIONS.filter(function (s) { return s.region === n.region; });
-      if (!p.regionDone[n.region] && all.every(function (s) { return p.stamps[s.id]; })) {
+      // 人の社長は、前に遊んだときのスタンプも合わせて数える（同じ地域のボーナスは、合わせて数えた分では1回だけ）
+      var rec = p.isHuman ? this._getRec() : null, now = all.every(function (s) { return p.stamps[s.id]; });
+      if (!p.regionDone[n.region] && (now || rec && !(rec.rd && rec.rd[n.region]) && all.every(function (s) { return rec.st[s.id]; }))) {
         p.regionDone[n.region] = 1;
+        if (rec) this._rec({ rd: n.region });
         var g = round100(all.length * 900 * this._eco());
         p.money += g;
         this.addLog('🏅 ' + p.name + 'が【' + n.region + '】のスタンプを全部集めた！ ' + yen(g) + ' 獲得！', 'goal');
@@ -226,17 +240,6 @@
           await this.showEventModal({ badge: '🏅 スタンプ制覇！', title: '【' + n.region + '】を完全制覇！', body: '<p class="big-money-gain">制覇ボーナス ＋' + yen(g) + '！</p><p>全' + all.length + 'か所のスタンプがそろいました！</p>', buttonText: 'やったー！' });
         }
       }
-    }
-    if (p.quest && p.quest.toId === n.id) {
-      var q = p.quest;
-      p.quest = null;
-      p.money += q.reward;
-      p.questsDone++;
-      p.gauge = Math.min(GAUGE, p.gauge + 1);
-      ns.sound.buy();
-      this.renderer.addFloatingText(n.x, n.y, q.icon + ' 配達完了 +' + yen(q.reward), '#ea80fc');
-      this.addLog('📦 ' + p.name + 'が「' + q.item + '」を【' + n.shortName + '】へ配達！ 報酬 ' + yen(q.reward) + '！', 'good');
-      if (p.isHuman) await this.showEventModal({ badge: '📦 依頼達成！', title: q.icon + ' ' + q.item + 'を届けた！', body: '<p class="quest-talk">「' + pick(['にふぇーでーびる！（ありがとう）', '待ってたさ〜！ 助かったよ', '遠い所からありがとうねぇ', 'これこれ！ これが食べたかったわけよ']) + '」</p><p class="big-money-gain">報酬 ＋' + yen(q.reward) + '！</p><p class="sub-note">⚡ 必殺技ゲージも1つたまりました</p>', buttonText: 'また来るね！' });
     }
   };
 
@@ -257,14 +260,14 @@
     await this._delay(700);
     p.nodeId = toId;
     await this._delay(900);
-    this.renderer.focusNode(toId, 0.92);
+    this.renderer.focusNode(toId, ns.ZOOM);
     this.addLog((air ? '🛫 ' : kb ? '🚂 ' : '⛴️ ') + p.name + 'は【' + ns.NODE_MAP[toId].name + '】へひとっ飛び！', 'highlight');
     this.updateHUD();
   };
 
   P._askHub = function (p, card) {
     var air = card.place === 'air', kb = card.place === 'keebin', dest = this.state.destinationId;
-    var list = ns.NODES.filter(function (n) { return (kb ? ns.KEEBIN.indexOf(n.id) !== -1 : air ? n.isAirport : n.isPort) && n.id !== p.nodeId && n.region !== ns.typhoonRegion; });
+    var list = ns.NODES.filter(function (n) { return (kb ? ns.KEEBIN.indexOf(n.id) !== -1 : air ? n.isAirport : n.isPort) && n.id !== p.nodeId && n.region !== ns.typhoonRegion && !ns.shut(n); });
     list.sort(function (a, b) { return ns.getDistance(a.id, dest) - ns.getDistance(b.id, dest); });
     return this._askChoiceModal(card.icon + ' ' + card.name, '行き先を選んでください（目的地に近い順）', list.map(function (n) {
       return { label: (kb ? '🚂 ' : air ? '✈️ ' : '⚓ ') + n.name + '（' + n.region + '・目的地まで' + ns.getDistance(n.id, dest) + 'マス）', value: n.id };
@@ -293,40 +296,6 @@
     }
   };
 
-  // ---------- 依頼（配達） ----------
-  var GOODS = {
-    '那覇': [['ちんすこう', '🍪'], ['やちむんの壺', '🏺'], ['紅型の着物', '👘']], '南部': [['とれたてイマイユ（鮮魚）', '🐟'], ['琉球ガラス', '🥃'], ['沖縄天ぷら', '🍤']], '中部': [['紅いもタルト', '🍠'], ['エイサー太鼓', '🥁'], ['島にんじん', '🥕']],
-    '北部': [['パイナップル', '🍍'], ['オリヨンな生ビール', '🍺'], ['ジンベエぬいぐるみ', '🦈']], 'やんばる': [['シークヮーサー', '🍋'], ['芭蕉布', '🧶'], ['奥みどりの新茶', '🍵']], '北部離島': [['島らっきょう', '🧅'], ['伊江牛', '🥩'], ['ピーナツ菓子', '🥜']],
-    '慶良間・久米': [['粟国の塩', '🧂'], ['車エビ', '🦐'], ['久米島紬', '👘']], '大東': [['大東寿司', '🍣'], ['ラム酒', '🍾'], ['月桃せっけん', '🧼']], '宮古': [['完熟マンゴー', '🥭'], ['雪塩', '🧂'], ['宮古上布', '🧣']], '八重山': [['石垣牛', '🐂'], ['八重山ミンサー', '🎀'], ['黒真珠', '🖤']],
-    '海の上': [['とれたてマグロ', '🐟'], ['サンゴの苗', '🪸']], '空の上': [['空弁', '🍱']]
-  };
-  P._makeQuests = function (p) {
-    var self = this, here = ns.NODE_MAP[p.nodeId], out = [], used = {};
-    [[5, 10, '🚌 近場'], [11, 19, '🚀 中距離'], [20, 34, '🌏 大冒険']].forEach(function (rg) {
-      var c = ns.STATIONS.filter(function (s) { var d = ns.getDistance(p.nodeId, s.id); return d >= rg[0] && d <= rg[1] && s.id !== self.state.destinationId && !used[s.id]; });
-      if (!c.length) return;
-      var t = pick(c), d = ns.getDistance(p.nodeId, t.id), g = pick(GOODS[here.region] || GOODS['那覇']);
-      used[t.id] = 1;
-      out.push({ item: g[0], icon: g[1], toId: t.id, kind: rg[2], dist: d, reward: round100((700 + d * 220) * self._eco()), until: self._monthNo() + 3 + Math.ceil(d / 3) });
-    });
-    return out;
-  };
-  P.openQuestBoard = async function (p, reselect) {
-    var qs = this._makeQuests(p), self = this;
-    if (reselect && p.quest) {
-      var q0 = p.quest, a = await this._askChoiceModal('📦 いまの依頼', q0.icon + ' <strong>' + q0.item + '</strong> を <strong>' + ns.NODE_MAP[q0.toId].name + '</strong>（' + ns.NODE_MAP[q0.toId].region + '）へ。報酬 ' + yen(q0.reward) + '、残り ' + (q0.until - this._monthNo()) + 'か月。', [{ label: '🗺️ 届け先を地図で見る', value: 'map' }, { label: '🔁 この依頼をやめて、新しい依頼を選ぶ', value: 'new' }]);
-      if (a === 'map') { this.renderer.focusNode(q0.toId, 0.7); return; }
-      if (a !== 'new') return;
-    }
-    if (!qs.length) return;
-    var pickQ = await this._askChoiceModal('📦 依頼けいじ板', '届け先を<strong>通りすぎるだけ</strong>で配達完了！ どれを引き受けますか？', qs.map(function (q) {
-      var n = ns.NODE_MAP[q.toId];
-      return { label: '<span class="q-kind">' + q.kind + '</span> ' + q.icon + ' ' + q.item + ' → <strong>' + n.name + '</strong><br><small>' + n.region + '・' + q.dist + 'マス先・期限' + (q.until - self._monthNo()) + 'か月</small> <span class="q-pay">' + yen(q.reward) + '</span>', value: q };
-    }));
-    if (pickQ) { p.quest = pickQ; this.addLog('📦 ' + p.name + 'が依頼を引き受けた：' + pickQ.item + ' → ' + ns.NODE_MAP[pickQ.toId].shortName, 'info'); }
-    this.updateHUD();
-  };
-
   // ---------- 増資 ----------
   P._upgrade = function (p, prop) {
     var st = this.state, lv = st.levels[prop.id] || 0, cost = round100(prop.price * 0.6);
@@ -346,27 +315,30 @@
     });
   };
 
-  // ---------- HUD（依頼・ゲージ・スタンプ・行き先ボタン） ----------
+  // ---------- HUD（ゲージ・スタンプ・行き先ボタン） ----------
   P._updateFunHUD = function (cur) {
     var st = this.state, sk = ns.SKILLS[cur.id];
     this.el.skillLabel.innerHTML = sk.name + '<span class="gauge">' + '●'.repeat(cur.gauge) + '○'.repeat(GAUGE - cur.gauge) + '</span>';
     this.el.btnSkill.querySelector('.ab-icon').textContent = sk.icon;
     this.el.btnSkill.classList.toggle('ready', cur.gauge >= GAUGE);
-    var me = cur.isHuman ? cur : st.players.filter(function (p) { return p.isHuman; })[0];
+    var me = cur.isHuman ? cur : st.players.filter(function (p) { return p.isHuman || p.auto; })[0];   // おまかせ中でも、自分の記録を出す
     if (!me) { this.el.missionBox.innerHTML = '<div class="sub-note">全員COMの観戦モードです</div>'; return; }
-    var q = me.quest, c = Object.keys(me.stamps).length;
-    this.el.missionBox.innerHTML = '<div class="ms-row">📦 ' + (q ? q.icon + ' <strong>' + q.item + '</strong> → ' + ns.NODE_MAP[q.toId].shortName + '（' + ns.NODE_MAP[q.toId].region + '）<br><small>あと' + ns.getDistance(me.nodeId, q.toId) + 'マス・残り' + (q.until - this._monthNo()) + 'か月・報酬' + yen(q.reward) + '</small>' : '依頼なし') + '</div>' +
-      '<div class="ms-row">📔 スタンプ <strong>' + c + '</strong> / ' + ns.STATIONS.length + '<div class="ms-bar"><i style="width:' + (c / ns.STATIONS.length * 100) + '%"></i></div></div>' +
+    var rec = this._getRec().st, c = ns.STATIONS.filter(function (s) { return me.isHuman && rec[s.id] || me.stamps[s.id]; }).length;
+    this.el.missionBox.innerHTML = '<div class="ms-row">📔 スタンプ <strong>' + c + '</strong> / ' + ns.STATIONS.length + '<div class="ms-bar"><i style="width:' + (c / ns.STATIONS.length * 100) + '%"></i></div></div>' + this._festRow(me) + this._peaceRow(me) + this._routeRow() +
       (st.typhoon ? '<div class="ms-row ms-ty">🌀 ' + st.typhoon.region + '：船・飛行機 欠航中</div>' : '');
   };
 
   P._renderMoveChips = function (ms) {
     var dest = this.state.destinationId, ids = Object.keys(ms.reachable), me = this.state.players[this.state.currentPlayerIndex];
     ids.sort(function (a, b) { return ns.getDistance(a, dest) - ns.getDistance(b, dest); });
-    var icon = { station: '🚌', plus: '🔵', minus: '🔴', card: '🟡', shop: '🟢', nice: '✨', quiz: '🟣', sea: '🌊', sky: '☁️', happen: '❗', duel: '⚔️', luck: '🎫' };
-    this.el.moveChips.innerHTML = ids.slice(0, 6).map(function (id, i) {
-      var n = ns.NODE_MAP[id], full = ms.path.concat(ms.reachable[id]), fare = ns.pathFare(full), q = me.quest && full.indexOf(me.quest.toId) !== -1;
-      return '<button class="chip' + (id === dest ? ' chip-goal' : i === 0 ? ' chip-best' : '') + '" data-go="' + id + '">' + (id === dest ? '🎯' : n.isSea ? '🎣' : icon[n.type]) + ' ' + (n.type === 'station' ? n.shortName : n.type === 'sky' ? ns.NODE_MAP[n.id.replace(/^sky_naha_airport_|_\d+$/g, '')].shortName + '方面の空' : n.isWay ? n.shortName : n.name.replace(/（.*）/, '')) + (q ? ' 📦' : '') + (fare ? ' <small>✈️' + yen(fare) + '</small>' : '') + ' <small>残' + ns.getDistance(id, dest) + '</small></button>';
+    // 途中で止まれる島の記憶のマスは、近い順に2つまで、いつも出す
+    var stops = (ms.stops || []).slice(0, 2);
+    ids = ids.filter(function (id) { return (ms.stops || []).indexOf(id) === -1; }).slice(0, 6 - stops.length).concat(stops);
+    var icon = { station: '🚌', plus: '🔵', minus: '🔴', card: '🟡', shop: '🟢', nice: '✨', event: '🟠', peace: '🦋', sea: '🌊', sky: '☁️' };
+    var label = ns.chipLabels(ms.path, ms.reachable, ids), here = ns.NODE_MAP[ms.path[ms.path.length - 1]];
+    this.el.moveChips.innerHTML = ids.map(function (id, i) {
+      var n = ns.NODE_MAP[id], full = ms.path.concat(ms.reachable[id]), fare = ns.pathFare(full), toll = ns.game._tollDue(me, full);
+      return '<button class="chip' + (id === dest ? ' chip-goal' : i === 0 ? ' chip-best' : '') + '" data-go="' + id + '">' + (id === dest ? '🎯' : n.eff ? (n.type === 'sky' ? '☁️' : '🌊') + icon[n.eff] : icon[n.type]) + ' ' + '<b class="chip-dir">' + ns.arrow(here, n) + '</b>' + label[id] + (stops.indexOf(id) !== -1 ? ' で止まる' : '') + (fare ? ' <small>✈️' + yen(fare) + '</small>' : '') + (toll ? ' <small>🛣️' + yen(toll) + '</small>' : '') + ' <small>残' + ns.getDistance(id, dest) + '</small></button>';
     }).join('');
   };
 
@@ -388,32 +360,6 @@
     }).join('');
     box.classList.add('show');
     this._recapTimer = setTimeout(function () { box.classList.remove('show'); }, 9000);
-  };
-
-  // ---------- はじめてガイド（最初の2回のゲームだけ、手番ごとに1つずつ） ----------
-  var GUIDE_KEY = 'okinawa_bus_tetsu_guide_off';
-  var GUIDE = [
-    '<strong>🎲サイコロ</strong>をふって、出た数だけ進もう！ 右上の<strong>赤い札の矢印</strong>が、🎯目的地の方向だよ。',
-    '<strong>オレンジのバス停</strong>では物件が買えるよ。買っておくと、毎年3月の決算で収入が入るさー！',
-    '地図の<strong>❗</strong>は<strong>ご当地イベント</strong>。ぴったり止まると、2択の出来事が起きるよ！',
-    '遠いときは<strong>🃏カード</strong>！ 急行バスカードならサイコロを2個ふれるよ。',
-    '<strong>⚓港</strong>から船、<strong>✈️空港</strong>から飛行機に乗れるよ。船は無料、飛行機は運賃がかかるけど速い！',
-    '<strong>📦依頼</strong>の荷物は、紫の「届け先」を通るだけで配達完了。目的地のついでに寄ってみて！',
-    '地図の<strong>🏗️</strong>は「夢の大事業」。とても高いけど、建てると毎年大きな収入が入るよ。いつか目指してみて！',
-    '<strong>⚡必殺技</strong>は、毎ターンたまる●が6つそろうと使えるよ。ここぞという時にどうぞ！'
-  ];
-  P._showGuide = function () {
-    var st = this.state, box = document.getElementById('guide-tip'), off = false;
-    try { off = !!localStorage.getItem(GUIDE_KEY); } catch (e) {}
-    var i = st.guideNo || 0;
-    if (off || i >= GUIDE.length || this._getRec().plays > 2) { box.style.display = 'none'; return; }
-    st.guideNo = i + 1;
-    box.innerHTML = '<span class="gt-face">👩‍✈️</span><div><b>バスガイドのひとこと ' + (i + 1) + '/' + GUIDE.length + '</b><p>' + GUIDE[i] + '</p></div><button type="button" class="gt-off">もう出さない</button>';
-    box.style.display = 'flex';
-    box.querySelector('.gt-off').onclick = function () {
-      try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {}
-      box.style.display = 'none';
-    };
   };
 
   // ---------- ミニゲームの共通部分 ----------
@@ -665,7 +611,7 @@
   // ---------- 最後の特別表彰 ----------
   P._finalAwards = async function () {
     var st = this.state, v = round100(6000 * Math.max(Math.min(3, st.totalYears), this._eco())), rows = [];
-    [['📔 島めぐり大賞', function (p) { return Object.keys(p.stamps).length; }, '個'], ['📦 配達名人賞', function (p) { return p.questsDone; }, '件'], ['🎣 海んちゅ賞', function (p) { return p.fishTotal; }, null], ['🎯 目的地キング賞', function (p) { return p.goalCount; }, '回']].forEach(function (a) {
+    [['📔 島めぐり大賞', function (p) { return Object.keys(p.stamps).length; }, '個'], ['🎣 海んちゅ賞', function (p) { return p.fishTotal; }, null], ['🎯 目的地キング賞', function (p) { return p.goalCount; }, '回']].forEach(function (a) {
       var best = Math.max.apply(null, st.players.map(a[1]));
       if (best <= 0) return;
       var w = st.players.filter(function (p) { return a[1](p) === best; });
@@ -677,11 +623,11 @@
   };
 
   // ---------- スタンプ帳（今回のゲーム）と記録帳（ずっと残る） ----------
-  function stampHtml(has) {
+  function stampHtml(has, now) {
     return ns.REGIONS.map(function (r) {
       var l = ns.STATIONS.filter(function (s) { return s.region === r; }), c = l.filter(function (s) { return has[s.id]; }).length;
       return '<h3 class="section-sub">' + REGION_INFO[r][0] + ' ' + r + '　' + c + '/' + l.length + (c === l.length ? ' 🏅制覇！' : '') + '</h3><div class="stamps">' + l.map(function (s) {
-        return '<div class="stamp' + (has[s.id] ? ' on' : '') + '" title="' + (has[s.id] ? s.trivia : 'まだ行っていません') + '">' + (has[s.id] ? s.properties[0].icon : '？') + '<span>' + (s.shortName) + '</span></div>';
+        return '<div class="stamp' + (has[s.id] ? ' on' : '') + (now && now[s.id] ? ' now' : '') + '" title="' + (has[s.id] ? s.trivia : 'まだ行っていません') + '">' + (has[s.id] ? s.properties[0].icon : '？') + '<span>' + (s.shortName) + '</span></div>';
       }).join('') + '</div>';
     }).join('');
   }
@@ -694,7 +640,8 @@
     // イベント表示中は開かない（進行を止めないため）
     if (!this.state || this.el.modalBackdrop.classList.contains('open')) return;
     var cur = this.state.players[this.state.currentPlayerIndex], me = cur.isHuman ? cur : this.state.players.filter(function (p) { return p.isHuman; })[0] || cur;
-    this._simpleModal('📔 バス停を通るとスタンプ！', me.name + 'のスタンプ帳（' + Object.keys(me.stamps).length + '/' + ns.STATIONS.length + '）', '<p class="sub-note">10個ごとに賞金とレアカード。地域を全部そろえると制覇ボーナス！</p>' + stampHtml(me.stamps));
+    var all = Object.assign({}, this._getRec().st, me.stamps);
+    this._simpleModal('📔 バス停を通るとスタンプ！', 'スタンプ帳（' + ns.STATIONS.filter(function (s) { return all[s.id]; }).length + '/' + ns.STATIONS.length + '）', '<p class="sub-note">このスタンプ帳は、次に遊ぶときにも引き継がれます（同じ端末・同じブラウザの中だけ）。<b class="stamp-new">金のふち</b>は、今回のゲームで押したもの：' + Object.keys(me.stamps).length + '個。</p>' + stampHtml(all, me.stamps));
   };
   P._getRec = function () {
     try { return Object.assign({ st: {}, fish: {}, ach: {}, plays: 0, wins: 0, best: 0 }, JSON.parse(localStorage.getItem(REC_KEY) || '{}')); } catch (e) { return { st: {}, fish: {}, ach: {}, plays: 0, wins: 0, best: 0 }; }
@@ -702,6 +649,8 @@
   P._rec = function (d) {
     var r = this._getRec();
     if (d.st) r.st[d.st] = 1;
+    if (d.peace) (r.peace = r.peace || {})[d.peace] = 1;
+    if (d.rd) (r.rd = r.rd || {})[d.rd] = 1;
     if (d.fish) r.fish[d.fish] = (r.fish[d.fish] || 0) + 1;
     (d.ach || []).forEach(function (a) { r.ach[a] = 1; });
     r.plays += d.plays || 0;
@@ -711,7 +660,7 @@
   };
   P.openRecordBook = function () {
     var r = this._getRec(), n = ns.STATIONS.filter(function (s) { return r.st[s.id]; }).length;
-    this._simpleModal('📔 遊ぶたびに増えていく記録', '旅の記録帳', '<div class="event-list">🎮 遊んだ回数 <strong>' + r.plays + '回</strong>　🏆 優勝 <strong>' + r.wins + '回</strong><br>💰 最高総資産 <strong>' + yen(r.best) + '</strong><br>🗺️ 訪れたバス停 <strong>' + n + ' / ' + ns.STATIONS.length + '</strong></div>' + ns.titlesHtml(r) + '<h3 class="section-sub">🎣 釣り図鑑</h3><div class="stamps">' +
-      ns.FISH.map(function (f) { var c = r.fish[f[0]]; return '<div class="stamp' + (c ? ' on' : '') + '">' + (c ? f[1] : '？') + '<span>' + (c ? f[0].replace(/（.*）/, '') + ' ×' + c : '？？？') + '</span></div>'; }).join('') + '</div>' + stampHtml(r.st));
+    this._simpleModal('📔 遊ぶたびに増えていきます', 'スタンプ帳と記録', '<div class="event-list">🎮 遊んだ回数 <strong>' + r.plays + '回</strong>　🏆 優勝 <strong>' + r.wins + '回</strong><br>💰 最高総資産 <strong>' + yen(r.best) + '</strong><br>🗺️ 訪れたバス停 <strong>' + n + ' / ' + ns.STATIONS.length + '</strong></div>' + stampHtml(r.st) + ns.titlesHtml(r) + '<h3 class="section-sub">🎣 釣り図鑑</h3><div class="stamps">' +
+      ns.FISH.map(function (f) { var c = r.fish[f[0]]; return '<div class="stamp' + (c ? ' on' : '') + '">' + (c ? f[1] : '？') + '<span>' + (c ? f[0].replace(/（.*）/, '') + ' ×' + c : '？？？') + '</span></div>'; }).join('') + '</div>');
   };
 })(window.OkinawaBusTetsu);

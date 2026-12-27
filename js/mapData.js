@@ -111,7 +111,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       properties: [
         { id: 'makishi_1', name: 'サーターアンダギー屋', category: 'food', price: 1000, rate: 80, icon: '🍩' },
         { id: 'makishi_2', name: 'ちんすこう本舗', category: 'shop', price: 2500, rate: 55, icon: '🍪' },
-        { id: 'makishi_3', name: '三線・民謡ライブ酒場', category: 'food', price: 4500, rate: 45, icon: '🪕' },
+        { id: 'makishi_3', name: '三線・民謡ライブ酒場', category: 'food', price: 4500, rate: 45, icon: '🎶' },
         { id: 'makishi_4', name: '第一牧志公設市場', category: 'shop', price: 15000, rate: 30, icon: '🐟' },
         { id: 'makishi_5', name: '沖縄老舗ステーキハウス', category: 'food', price: 22000, rate: 28, icon: '🥩' }
       ]
@@ -145,9 +145,9 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       edges: ['makishi', 'omoromachi', 'p_shuri_yonabaru', 'm_shuri_futenma'],
       properties: [
         { id: 'shuri_1', name: 'ぶくぶく茶屋', category: 'food', price: 1200, rate: 75, icon: '🍵' },
-        { id: 'shuri_2', name: '首里琉球紅型工房', category: 'shop', price: 4500, rate: 45, icon: '👘' },
+        { id: 'shuri_2', name: '首里琉球紅型工房', category: 'shop', price: 4500, rate: 45, icon: '🧵' },
         { id: 'shuri_3', name: '瑞仙・首里泡盛蔵元', category: 'food', price: 9000, rate: 35, icon: '🍶' },
-        { id: 'shuri_4', name: '首里城下町高級旅館', category: 'hotel', price: 24000, rate: 25, icon: '🏯' }
+        { id: 'shuri_4', name: '首里城下町高級旅館', category: 'hotel', price: 24000, rate: 25, icon: '🏨' }
       ]
     },
 
@@ -236,7 +236,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       trivia: '平和の尊さを今に伝える歴史あるスポット。周辺には黒糖やパインの農園も広がります。',
       edges: ['p_itoman_himeyuri', 'c_heiwa'],
       properties: [
-        { id: 'hime_1', name: '黒糖さとうきび茶屋', category: 'food', price: 1000, rate: 80, icon: '🎋' },
+        { id: 'hime_1', name: '黒糖さとうきび茶屋', category: 'food', price: 1000, rate: 80, icon: '🟫' },
         { id: 'hime_2', name: '南部フルーツ直売所', category: 'food', price: 3500, rate: 50, icon: '🍍' },
         { id: 'hime_3', name: '平和祈念公園レストラン', category: 'food', price: 7000, rate: 38, icon: '🕊️' }
       ]
@@ -483,7 +483,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       properties: [
         { id: 'fute_1', name: '黒糖ぜんざいパーラー', category: 'food', price: 1000, rate: 80, icon: '🍧' },
         { id: 'fute_2', name: '普天間ヴィンテージ雑貨店', category: 'shop', price: 4000, rate: 45, icon: '🎸' },
-        { id: 'fute_3', name: '普天満宮門前茶屋', category: 'food', price: 7500, rate: 38, icon: '⛩️' }
+        { id: 'fute_3', name: '普天満宮門前茶屋', category: 'food', price: 7500, rate: 38, icon: '🍵' }
       ]
     },
     {
@@ -599,7 +599,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       edges: ['p_nishi_naka', 'rycom', 'c_awase'],
       properties: [
         { id: 'naka_1', name: '島にんじん農園', category: 'food', price: 1500, rate: 70, icon: '🥕' },
-        { id: 'naka_2', name: '世界遺産グスク資料館', category: 'leisure', price: 6500, rate: 40, icon: '🏯' },
+        { id: 'naka_2', name: '世界遺産グスク資料館', category: 'leisure', price: 6500, rate: 40, icon: '🏛️' },
         { id: 'naka_3', name: 'ENウェルネスリゾート', category: 'hotel', price: 15000, rate: 28, icon: '🌿' }
       ]
     },
@@ -741,7 +741,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       properties: [
         { id: 'ryu_1', name: 'シーサー絵付け体験工房', category: 'shop', price: 1800, rate: 65, icon: '🦁' },
         { id: 'ryu_2', name: '真栄田岬・青の洞窟ダイブ', category: 'leisure', price: 6500, rate: 45, icon: '🤿' },
-        { id: 'ryu_3', name: '琉球村文化テーマパーク', category: 'leisure', price: 15000, rate: 30, icon: '🏮' }
+        { id: 'ryu_3', name: '琉球村文化テーマパーク', category: 'leisure', price: 15000, rate: 30, icon: '🎶' }
       ]
     },
     {
@@ -1063,7 +1063,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       properties: [
         { id: 'kouri_1', name: 'ガーリックシュリンプ屋台', category: 'food', price: 2000, rate: 80, icon: '🍤' },
         { id: 'kouri_2', name: 'ハートロック展望カフェ', category: 'food', price: 5500, rate: 50, icon: '💖' },
-        { id: 'kouri_3', name: '古宇利オーシャンタワー', category: 'leisure', price: 18000, rate: 32, icon: '🗼' }
+        { id: 'kouri_3', name: '古宇利オーシャンタワー', category: 'leisure', price: 18000, rate: 32, icon: '🔭' }
       ]
     },
     {
@@ -1235,28 +1235,41 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   ];
 
   // ==================== 全マスの組み立て（本島＋離島＋海の上のマス） ====================
-  ns.NODES = ns.NODES.concat(ns.EXTRA_NODES);
+  ns.NODES = ns.NODES.concat(ns.EXTRA_NODES).filter(function (n) { return ns.GEO[n.id] || ns.ABROAD[n.id] || n.isSea; });   // まとめて無くなったマスを除く
+  if (ns.KIDS) ns.NODES = ns.NODES.filter(ns.kidsFilter);   // こどもモード（kidsData.js）
   var G = ns.MAPGEO;
   ns.NODE_MAP = {};
   ns.NODES.forEach(function (n) { ns.NODE_MAP[n.id] = n; });
+  ns.patchNodes(ns.NODE_MAP);   // 駅の統合と島の記憶のマス（worldData3.js）
+  if (ns.KIDS) ns.kidsNodes(ns.NODE_MAP);
+  // いろいろなできごとのマスは「イベント駅」1つにまとめる
+  ns.NODES.forEach(function (n) {
+    if (n.type === 'quiz') { n.type = 'event'; n.shortName = 'イベント駅'; }
+    if (n.type === 'nice' && ns.NICE_KEEP.indexOf(n.id) === -1) { n.type = 'card'; n.shortName = 'カード駅'; }
+  });
+  // 海の分かれ道
+  Object.keys(ns.SEA_JUNCTION).forEach(function (id) {
+    var n = { id: id, type: 'sea', isJunction: true, region: '海の上', shortName: '海の分かれ道', name: ns.SEA_JUNCTION[id][2], busRoute: '離島フェリー', laneRegions: ['海'], edges: [] };
+    ns.NODES.push(n); ns.NODE_MAP[id] = n;
+  });
   ns.SEA.forEach(function (l) {
     var a = ns.NODE_MAP[l[0]], b = ns.NODE_MAP[l[1]];
-    if (!a.isSea) a.isPort = true;
-    if (!b.isSea) b.isPort = true;
-    for (var i = 1; i <= l[2]; i++) {
-      var made = ns.NODE_MAP['sea_' + l[0] + '_' + l[1] + '_' + i];   // 海上駅は worldData.js で作ってある
-      if (made) { made.laneRegions = [a.region, b.region]; continue; }
+    [a, b].forEach(function (q) { if (!q.isSea && !q.isJunction) q.isPort = true; });
+    ns.seaIds(l).forEach(function (id) {
+      var made = ns.NODE_MAP[id];   // 海上駅は worldData.js で作ってある
+      if (made) { made.laneRegions = [a, b].filter(function (q) { return !q.isJunction; }).map(function (q) { return q.region; }); return; }
       var n = {
-        id: 'sea_' + l[0] + '_' + l[1] + '_' + i, type: 'sea', region: '海の上', shortName: '海マス',
-        name: a.shortName + '〜' + b.shortName + ' 航路', busRoute: '離島フェリー', laneRegions: [a.region, b.region], edges: []
+        id: id, type: 'sea', region: '海の上', shortName: '海マス', eff: ns.laneEffect('sea'),
+        name: a.shortName + '〜' + b.shortName + ' 航路', busRoute: '離島フェリー', laneRegions: [a, b].filter(function (q) { return !q.isJunction; }).map(function (q) { return q.region; }), edges: []
       };
       ns.NODES.push(n);
       ns.NODE_MAP[n.id] = n;
-    }
+    });
   });
   ns.NODES.forEach(function (n) {
-    n.x = G.pos[n.id][0];
-    n.y = G.pos[n.id][1];
+    var q = ns.ABROAD[n.id];
+    n.x = q ? q.x : G.pos[n.id][0];
+    n.y = q ? q.y : G.pos[n.id][1];
     n.edges = [];
     n.isBridge = n.isHighway = false;
     var r = ns.RENAME[n.id];
@@ -1282,32 +1295,74 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   });
   Object.keys(G.paths).forEach(function (k) {
     var ab = k.split('__'), f = G.paths[k], pts = [];
+    if (!ns.NODE_MAP[ab[0]] || !ns.NODE_MAP[ab[1]]) return;   // なくしたマスへの行き止まりの道
     for (var i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]);
     var kind = G.special && G.special[k] ? G.special[k] : k.indexOf('sea_') !== -1 ? 'sea' : hw[k] ? 'hw' : G.bridge.indexOf(k) !== -1 ? 'bridge' : 'road';
     addEdge(ab[0], ab[1], kind, pts);
     if (kind === 'rail') ns.NODE_MAP[ab[0]].isRail = ns.NODE_MAP[ab[1]].isRail = true;
   });
+  // 空の道の分かれ道
+  Object.keys(ns.JUNCTION).forEach(function (id) {
+    var q = ns.JUNCTION[id], n = { id: id, type: 'sky', isJunction: true, zone: q.zone, region: '空の上', name: q.name, shortName: '空の分かれ道', busRoute: '飛行機', laneRegions: ['空'], edges: [], x: q.x, y: q.y };
+    ns.NODES.push(n); ns.NODE_MAP[id] = n;
+  });
+  // 空の道は弓なりに曲げる。ほかのマスと重ならず、本土・アジアのわくの中を横切らない曲げ方を選ぶ
   ns.AIR.forEach(function (l) {
-    var a = ns.NODE_MAP[l[0]], b = ns.NODE_MAP[l[1]], pts = [], n = l[3], ids = [l[0]];
-    a.isAirport = b.isAirport = true;
-    var dx = b.x - a.x, dy = b.y - a.y, bow = dx < 0 ? 0.13 : -0.13;
-    var cx = (a.x + b.x) / 2 - dy * bow, cy = (a.y + b.y) / 2 + dx * bow, N = 12 * (n + 1);
-    for (var i = 0; i <= N; i++) {
-      var t = i / N, u = 1 - t;
-      pts.push([u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y]);
-    }
+    var a = ns.NODE_MAP[l[0]], b = ns.NODE_MAP[l[1]], pts = null, n = l[2], ids = [l[0]], best = -99;
+    [a, b].forEach(function (q) { if (!q.isJunction) q.isAirport = true; });
+    var dx = b.x - a.x, dy = b.y - a.y, side = dx < 0 ? 1 : -1, N = 12 * (n + 1), za = a.zone || a.region, zb = b.zone || b.region, need = Math.max(ns.FRIEND[l[0]] || 0, ns.FRIEND[l[1]] || 0);
+    [0.05, 0.1, 0.16, 0, -0.06, -0.12, 0.24].forEach(function (bow) {
+      bow *= side;
+      var cx = l[4] ? l[4][0] : (a.x + b.x) / 2 - dy * bow, cy = l[4] ? l[4][1] : (a.y + b.y) / 2 + dx * bow, line = [], m = 110;
+      for (var i = 0; i <= N; i++) {
+        var t = i / N, u = 1 - t;
+        line.push([u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y]);
+      }
+      if (line.some(function (q) { return q[0] < 200 || q[1] < 200 || q[0] > ns.WORLD_WIDTH - 200 || q[1] > ns.WORLD_HEIGHT - 200 || ns.INSETS.some(function (s) { return s.region !== za && s.region !== zb && q[0] > s.x0 - 150 && q[0] < s.x1 + 150 && q[1] > s.y0 - 150 && q[1] < s.y1 + 150; }); })) m = -50;
+      for (var k = 1; k <= n && m > 0; k++) ns.NODES.forEach(function (o) { m = Math.min(m, Math.hypot(o.x - line[12 * k][0], o.y - line[12 * k][1])); });
+      if (m > best + 8) { best = m; pts = line; }
+    });
     for (var k = 1; k <= n; k++) {
       var q = pts[12 * k];
-      var s = { id: 'sky_' + l[0] + '_' + l[1] + '_' + k, type: 'sky', region: '空の上', name: a.shortName + '〜' + b.shortName + ' 上空', shortName: '空マス',
-        busRoute: '飛行機', laneRegions: [a.region, b.region], edges: [], x: q[0], y: q[1] };
+      var s = { id: 'sky_' + l[0] + '_' + l[1] + '_' + k, type: 'sky', eff: ns.laneEffect('sky'), region: '空の上', name: '', shortName: '空マス', busRoute: '飛行機', need: need, laneRegions: [l[3]], edges: [], x: q[0], y: q[1] };
       ns.NODES.push(s);
       ns.NODE_MAP[s.id] = s;
       ids.push(s.id);
     }
     ids.push(l[1]);
-    for (var m = 0; m <= n; m++) addEdge(ids[m], ids[m + 1], 'air', pts.slice(12 * m, 12 * m + 13), l[2]);
+    var fare = a.isAbroad || b.isAbroad || /asia|taiwan|shanghai|shikoku/.test(l[0] + l[1]) ? 140 : 90;   // 1マスごとの運賃（万円）
+    for (var m = 0; m <= n; m++) addEdge(ids[m], ids[m + 1], 'air', pts.slice(12 * m, 12 * m + 13), fare);
   });
+  // その道の先にある、空港や港の名前（案内板と、空のマスの名前に使う）
+  ns.wayTo = function (from, first) {
+    var seen = {}, out = [], q = [[first, 1]];
+    seen[from] = 1; seen[first] = 1;
+    while (q.length) {
+      var c = q.shift(), n = ns.NODE_MAP[c[0]], stop = n.type !== 'sky' && n.type !== 'sea' && !(n.isSea && n.edges.length > 1);
+      if (stop) { out.push({ id: n.id, d: c[1] }); continue; }
+      n.edges.forEach(function (to) { if (!seen[to]) { seen[to] = 1; q.push([to, c[1] + 1]); } });
+    }
+    return out;
+  };
   ns.addSquares(addEdge);   // 道の途中のマス（squares.js）
+
+  // 本土・アジア・世界への路線は、はじめは無い。開くまでは、線もマスも街も出さず、通れない（いつ開くかは area.js）
+  ns.routeOpen = { '本土': false, 'アジア': false, '世界': false };
+  ns.viewPeace = 0;   // いちばん多く集めた社長の、記憶のスタンプの数
+  var gateOf = function (id) { var n = ns.NODE_MAP[id]; return n.isAbroad ? n.region : n.zone || (id === 'jc_asia' ? 'アジア' : id === 'sea_j_tokara' ? '本土' : null); };
+  ns.AIR.concat(ns.SEA).forEach(function (l) {
+    var gate = gateOf(l[0]) || gateOf(l[1]);
+    if (!gate) return;
+    var air = ns.NODE_MAP['sky_' + l[0] + '_' + l[1] + '_1'];
+    var ids = air ? [] : ns.SEA.indexOf(l) !== -1 ? ns.seaIds(l) : [];
+    for (var i = 1; air && i <= l[2]; i++) ids.push('sky_' + l[0] + '_' + l[1] + '_' + i);
+    ids.forEach(function (id) { ns.NODE_MAP[id].gate = gate; });
+    [l[0], l[1]].forEach(function (id) { if (gateOf(id)) ns.NODE_MAP[id].gate = gateOf(id); });
+  });
+  Object.keys(ns.FRIEND).forEach(function (id) { ns.NODE_MAP[id].need = ns.FRIEND[id]; });
+  ns.shut = function (n) { return !!n.gate && !ns.routeOpen[n.gate] || n.need > ns.peaceCount; };
+  ns.hidden = function (n) { return !!n.gate && !ns.routeOpen[n.gate] || n.need > ns.viewPeace; };
+  ns.hiddenEdge = function (e) { return (e.kind === 'air' || e.kind === 'sea') && (ns.hidden(ns.NODE_MAP[e.a]) || ns.hidden(ns.NODE_MAP[e.b])); };
   // 緯度・経度 → 地図の座標
   ns.ll = function (la, lo) { var P = G.proj; return { x: (lo - P[0]) * P[2], y: (P[1] - la) * P[3] }; };
   ns.getEdge = function (a, b) {
@@ -1319,20 +1374,33 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
 
   // 台風が来ている地域では船と飛行機が出ない（海の上にいるときは先へ進める）
   ns.typhoonRegion = null;
+  ns.peaceCount = 0;
   ns.openEdges = function (id) {
     var n = ns.NODE_MAP[id], T = ns.typhoonRegion;
-    if (!T || n.laneRegions) return n.edges;
-    return n.edges.filter(function (to) {
-      var e = ns.EDGE[id + '__' + to] || ns.EDGE[to + '__' + id], m = ns.NODE_MAP[to];
-      if (e.kind !== 'air' && e.kind !== 'sea') return true;
-      return n.region !== T && m.region !== T && (!m.laneRegions || m.laneRegions.indexOf(T) === -1);
+    // まだ開いていない路線は通れない。友好都市へは、記憶のスタンプがたまってから（ns.peaceCount は、いまの番の社長の数）
+    var open = n.edges.filter(function (to) { return !ns.shut(ns.NODE_MAP[to]); });
+    if (!open.length) open = n.edges;
+    if (!T) return open;
+    var ok = open.filter(function (to) {
+      var e = ns.EDGE[id + '__' + to] || ns.EDGE[to + '__' + id], m = ns.NODE_MAP[to], here = n.laneRegions && n.laneRegions.indexOf(T) !== -1;
+      if (e.kind !== 'air' && e.kind !== 'sea' || here) return true;
+      if (n.laneRegions && e.kind === 'sea') return true;        // 海の上にいるときは先へ進める
+      return (n.type === 'sky' || n.region !== T) && m.region !== T && (!m.laneRegions || m.laneRegions.indexOf(T) === -1);
     });
+    return ok.length || n.type !== 'sky' ? ok : open;
   };
 
   // 物件駅リスト
   ns.STATIONS = ns.NODES.filter(function (n) {
     return n.type === 'station';
   });
+
+  // 地図で見せる範囲（ふつうは全体。こどもモードでは本島のまわり）
+  ns.VIEW = { x: 0, y: 0, w: ns.WORLD_WIDTH, h: ns.WORLD_HEIGHT };
+  if (ns.KIDS) {
+    var vx = ns.NODES.map(function (n) { return n.x; }), vy = ns.NODES.map(function (n) { return n.y; }), M0 = 700;
+    ns.VIEW = { x: Math.min.apply(null, vx) - M0, y: Math.min.apply(null, vy) - M0 }; ns.VIEW.w = Math.max.apply(null, vx) + M0 - ns.VIEW.x; ns.VIEW.h = Math.max.apply(null, vy) + M0 - ns.VIEW.y;
+  }
 
   // 全物件のマップ（ID検索用）
   ns.PROPERTY_MAP = {};
@@ -1442,7 +1510,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       price: 8000,
       rarity: 3,
       icon: '🦁',
-      desc: '自分についた貧乏神をライバルへ吹き飛ばす！持っていると台風大魔王も1回防ぐ！'
+      desc: '自分についた貧乏神をライバルへ吹き飛ばす！持っているとキングキジムナーも1回防ぐ！'
     },
     uchina_discount: {
       id: 'uchina_discount',
@@ -1539,13 +1607,13 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   // 月別の季節設定と沖縄ご当地イベント
   ns.MONTH_INFO = {
     4:  { season: '春', icon: '🌸', plusMul: 1.0, minusMul: 1.0, theme: '#f48fb1', note: '海開き！新年度スタート' },
-    5:  { season: '春', icon: '🎏', plusMul: 1.2, minusMul: 1.0, theme: '#4fc3f7', note: '那覇ハーリー祭り開催！' },
+    5:  { season: '春', icon: '🚣', plusMul: 1.2, minusMul: 1.0, theme: '#4fc3f7', note: '那覇ハーリー祭り開催！' },
     6:  { season: '梅雨', icon: '☔', plusMul: 0.8, minusMul: 1.25, theme: '#78909c', note: '沖縄の梅雨入り（赤マス注意）' },
     7:  { season: '夏', icon: '🌺', plusMul: 1.6, minusMul: 0.9, theme: '#ff7043', note: '夏本番！観光客急増で青マスUP！' },
     8:  { season: '夏', icon: '🥁', plusMul: 1.8, minusMul: 1.0, theme: '#ff5722', note: '全島エイサー＆台風シーズン！' },
     9:  { season: '秋', icon: '🌀', plusMul: 1.3, minusMul: 1.15, theme: '#5c6bc0', note: '台風接近注意報！備えあれば憂いなし' },
     10: { season: '秋', icon: '🪢', plusMul: 1.2, minusMul: 1.0, theme: '#ffa726', note: '那覇大綱挽まつり！' },
-    11: { season: '秋', icon: '🍁', plusMul: 1.1, minusMul: 1.0, theme: '#8d6e63', note: '過ごしやすい沖縄の秋' },
+    11: { season: '秋', icon: '🌾', plusMul: 1.1, minusMul: 1.0, theme: '#8d6e63', note: '過ごしやすい沖縄の秋' },
     12: { season: '冬', icon: '🎄', plusMul: 1.0, minusMul: 1.2, theme: '#26a69a', note: '年末商戦！赤マスやや高め' },
     1:  { season: '冬', icon: '🌸', plusMul: 1.0, minusMul: 1.3, theme: '#ec407a', note: '日本一早い桜（今帰仁・名護）開花！' },
     2:  { season: '冬', icon: '⚾', plusMul: 1.2, minusMul: 1.1, theme: '#42a5f5', note: 'プロ野球沖縄キャンプ開幕！' },

@@ -118,7 +118,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
      * 戻り値: null（サイコロを振る） または { cardIndex, cardId, targetPlayerId?, chosenSteps?, duplicateIndex? }
      */
     decideCardAction: function (state, player) {
-      if (!player.cards || player.cards.length === 0) return null;
+      if (!player.cards || player.cards.length === 0 || player.trip) return null;
 
       var diff = state.difficulty || 'normal';
       var useChance = diff === 'hard' ? 0.95 : (diff === 'normal' ? 0.78 : 0.45);
@@ -269,7 +269,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       var targetIds = Object.keys(reachableMap);
       if (targetIds.length === 0) return [];
 
-      var destId = state.destinationId;
+      var destId = player.trip || state.destinationId;   // 旅に出ているときは、その街へ向かう
       var hasBinbou = state.binbougami && state.binbougami.holderId === player.id;
       var binbouHolder = state.binbougami && state.binbougami.holderId !== null
         ? state.players[state.binbougami.holderId]
@@ -335,30 +335,34 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           }
           score += buyableCount > 0 ? 220 : 40;
           if (canMonopoly) score += 350;
+          // 地域の「進出」まであと1駅なら、寄り道する価値がある
+          if (myOwned === 0 && buyableCount > 0 && diff !== 'easy') {
+            var ar = ns.areaState(state, ns.AREA_OF[tid], player.id);
+            if (ar.have > 0) score += ar.have === ar.n - 1 ? 620 : 120;
+          }
           if (player.discountActive && buyableCount > 0) score += 450;
           var pj = ns.projectAt(tid);
           if (pj && state.ownership[pj.id] === undefined && player.money >= pj.price * 1.15 && diff !== 'easy') score += 1200;
-        } else if (node.type === 'plus') {
+        } else if (node.type === 'plus' || node.eff === 'plus') {
           score += 180;
         } else if (node.type === 'nice') {
           score += player.cards.length < 8 ? 360 : 40;
-        } else if (node.type === 'card') {
+        } else if (node.type === 'card' || node.eff === 'card') {
           score += player.cards.length < 8 ? 200 : 20;
         } else if (node.type === 'shop') {
           score += (player.money >= 5000 && player.cards.length < 6) ? 160 : 10;
-        } else if (node.type === 'minus') {
+        } else if (node.type === 'minus' || node.eff === 'minus') {
           score -= 260;
-        } else if (node.type === 'happen' || node.type === 'luck') {
-          score += 230;
-        } else if (node.type === 'duel') {
-          score += 190;
-        } else if (node.type === 'quiz' || node.type === 'sea' || node.type === 'sky') {
+        } else if (node.type === 'event') {
+          score += 210;
+        } else if (node.type === 'sea' || node.type === 'sky') {
           score += 120;
         }
+        if (ns.PEACE[tid] && !(player.peace && player.peace[tid])) score += 500;   // 記憶のスタンプ
         if (state.treasure && path.indexOf(state.treasure.id) !== -1) score += 1500;
         else if (state.treasure) score -= ns.getDistance(tid, state.treasure.id) <= 6 ? ns.getDistance(tid, state.treasure.id) * 60 - 360 : 0;
-        // 依頼の届け先を通るなら寄り道する。飛行機代も気にする
-        if (player.quest && path.indexOf(player.quest.toId) !== -1) score += 520;
+        // 飛行機代と高速料金を気にする
+        if (ns.game) score -= Math.min(700, ns.game._tollDue(player, [player.nodeId].concat(path)) * 0.12);
         if (player.money < 1500) score -= ns.pathFare([player.nodeId].concat(path)) * 0.3;
 
         // 性格補正
@@ -488,13 +492,12 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   ns.propValue = function (state, prop) {
     return Math.round(prop.price * (1 + 0.6 * ((state.levels && state.levels[prop.id]) || 0)));
   };
-  // 道のりに含まれる飛行機代の合計
+  // 道のりに含まれる飛行機代の合計（空の道1マスごと）
   ns.pathFare = function (ids) {
     var f = 0;
     for (var i = 1; i < ids.length; i++) {
       var e = ns.EDGE[ids[i - 1] + '__' + ids[i]] || ns.EDGE[ids[i] + '__' + ids[i - 1]];
-      // 運賃は飛行機に乗り込むとき（空港を出るとき）に1回だけ
-      if (e && e.fare && ns.NODE_MAP[ids[i - 1]].type !== 'sky') f += e.fare;
+      if (e) f += e.fare;
     }
     return f;
   };
@@ -542,11 +545,12 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ns.STATIONS.forEach(function (st) {
       var isMono = ns.isStationMonopolizedBy(state, st.id, playerId);
       var stIncome = 0;
+      var mul = ns.areaMul(state, st.id, playerId);
       var count = 0;
       st.properties.forEach(function (prop) {
         if (state.ownership[prop.id] === playerId) {
           var base = Math.round(ns.propValue(state, prop) * (prop.rate / 100));
-          stIncome += isMono ? base * 2 : base;
+          stIncome += Math.round((isMono ? base * 2 : base) * mul);
           count++;
         }
       });

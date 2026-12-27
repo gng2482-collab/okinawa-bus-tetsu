@@ -11,9 +11,13 @@
     }
     function shut() { b.classList.remove('m-side', 'm-menu'); }
     function flip(c) { var on = !b.classList.contains(c); shut(); b.classList.toggle(c, on); }
-    hud.appendChild(add('m-btn', '🏆', '順位とニュース', function () { flip('m-side'); }));
+    hud.appendChild(add('m-btn m-chat', '💬', 'おしゃべりと順位', function () { flip('m-side'); }));
     hud.appendChild(add('m-btn', '☰', 'メニュー', function () { flip('m-menu'); }));
     sc.appendChild(add('m-shade', '', '', shut));
+    // タイトル画面の「こどもモード」（こどもモードでは「ふつうのモード」）
+    var kb = document.getElementById('btn-kids'), kids = window.OkinawaBusTetsu.KIDS;
+    if (kids) kb.textContent = 'ふつうのモード';
+    kb.addEventListener('click', function () { location.search = kids ? '' : '?mode=kids'; });
     // 縮図は、下に出ている帯のすぐ上に置く
     var bars = ['action-panel', 'move-guide-bar', 'watch-bar'].map(function (id) { return document.getElementById(id) || document.querySelector('.' + id); }).filter(Boolean);
     function place() {

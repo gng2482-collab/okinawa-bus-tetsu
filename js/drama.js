@@ -48,7 +48,7 @@
   function money(g, p, v) { v = r100(v * g._eco()); p.money += v; return (v >= 0 ? '＋' : '−') + yen(Math.abs(v)); }
   function card(p, pool) { var id = pick(pool); if (p.cards.length < 8) { p.cards.push(id); return '【' + ns.CARDS[id].name + '】をもらった'; } p.money += 1000; return 'カードがいっぱいなので ＋1,000万円'; }
   function rivals(g, p) { return g.state.players.filter(function (q) { return q.id !== p.id; }); }
-  function far(from, lo, hi) { return ns.STATIONS.filter(function (s) { var d = ns.getDistance(from, s.id); return d >= lo && d <= hi && !s.isSea; }); }
+  function far(from, lo, hi) { return ns.STATIONS.filter(function (s) { var d = ns.getDistance(from, s.id); return d >= lo && d <= hi && !s.isSea && !s.isAbroad; }); }
   function land(id) { return ns.NODE_MAP[id].name; }
   // 目的地へ n マス近づいた所（目的地の手前で止まる）
   function closer(g, id, n) {
@@ -112,8 +112,8 @@
     this._lastHap = last.concat(h.t).slice(-5);
     if (!this._comSkipping()) { this.renderer.addFloatingText(ns.NODE_MAP[from].x, ns.NODE_MAP[from].y, '❗ びっくり！', '#ffeb3b'); ns.sound.drumroll(0.6); await this._beat(700); }
     var res = h.run(this, p);
-    if (p.nodeId !== from) this.renderer.focusNode(p.nodeId, 0.92);
-    await this._scene(p, '❗ びっくり駅', h.i, h.t, h.x, res[0], res[1]);
+    if (p.nodeId !== from) this.renderer.focusNode(p.nodeId, ns.ZOOM);
+    await this._scene(p, '❗ びっくりイベント', h.i, h.t, h.x, res[0], res[1]);
     if (res[2] === 'dest') await this._changeDest();
     return res[2] === 'again';
   };
@@ -121,7 +121,7 @@
     var next = this._pickNewDestination(this.state.destinationId);
     await this._destRoulette(next, this.state.destinationId);
     this.addLog('🎯 新しい目的地は【' + ns.NODE_MAP[next].name + '】に決定！', 'goal');
-    this.renderer.focusNode(this.state.players[Math.min(3, this.state.currentPlayerIndex)].nodeId, 0.92);
+    this.renderer.focusNode(this.state.players[Math.min(3, this.state.currentPlayerIndex)].nodeId, ns.ZOOM);
   };
 
   // ---------- サイコロ勝負の舞台 ----------
@@ -171,12 +171,12 @@
   };
   P._duel = async function (p) {
     var st = this.state, self = this, foes = rivals(this, p).filter(function (q) { return !(q.guard > 0); }), base = r100(1500 * this._eco()), order = this._order();
-    if (!foes.length) { await this._scene(p, '⚔️ 勝負駅', '🛡️', '相手がいない！', 'みんな守られていて、勝負にならなかった。', money(this, p, 1000), 1); return; }
+    if (!foes.length) { await this._scene(p, '⚔️ 勝負イベント', '🛡️', '相手がいない！', 'みんな守られていて、勝負にならなかった。', money(this, p, 1000), 1); return; }
     // 順位が上の相手に勝つと「大金星」で、差に応じて多くもらえる
     var prize = function (q) { var up = order.indexOf(p) > order.indexOf(q); return { up: up, win: r100(Math.max(base, up ? base + Math.max(0, q.money) * 0.12 : base)), lose: base }; };
     var foe, bet = 'money';
     if (p.isHuman) {
-      var hide = this._secret(), v = await this._askChoiceModal('⚔️ 勝負駅！ だれに挑む？', 'サイコロ1個ずつの真剣勝負。<strong>大きい目が勝ち！</strong> 自分より順位が上の相手に勝つと<strong>大金星</strong>です。', foes.map(function (q) {
+      var hide = this._secret(), v = await this._askChoiceModal('⚔️ 勝負イベント！ だれに挑む？', 'サイコロ1個ずつの真剣勝負。<strong>大きい目が勝ち！</strong> 自分より順位が上の相手に勝つと<strong>大金星</strong>です。', foes.map(function (q) {
         var z = prize(q); return { label: ns.CHARACTERS[q.id].emoji + ' <strong>' + q.name + '</strong>' + (hide ? '' : '（' + (order.indexOf(q) + 1) + '位）' + (z.up ? ' ⭐大金星' : '')) + '<br><small>' + (hide ? '勝ったときの金額は、おたのしみ' : '勝てば ＋' + yen(z.win)) + '／負けると −' + yen(z.lose) + '</small>', value: q.id }; }));
       if (v === null) { this.addLog('⚔️ ' + p.name + 'は勝負をやめておいた', 'info'); return; }
       foe = st.players[v];
@@ -208,7 +208,7 @@
   P._lucky = async function (p) {
     var s = this._eco(), l = [['🥭', r100(4500 * s)], ['🍍', r100(1500 * s)], ['🥒', 0]].sort(function () { return Math.random() - 0.5; }), k, self = this;
     if (p.isHuman) {
-      this._showRawModal('<div class="modal-header spot-header"><div class="modal-badge">🎫 宝くじ駅</div><h2>箱を1つえらぼう！</h2></div><div class="modal-body"><p>🥭 大当たり <strong>' + yen(r100(4500 * s)) + '</strong>／🍍 当たり ' + yen(r100(1500 * s)) + '／🥒 はずれ</p><div class="lucky">' + [0, 1, 2].map(function (i) { return '<button data-b="' + i + '">🎁</button>'; }).join('') + '</div></div>');
+      this._showRawModal('<div class="modal-header spot-header"><div class="modal-badge">🎫 宝くじイベント</div><h2>箱を1つえらぼう！</h2></div><div class="modal-body"><p>🥭 大当たり <strong>' + yen(r100(4500 * s)) + '</strong>／🍍 当たり ' + yen(r100(1500 * s)) + '／🥒 はずれ</p><div class="lucky">' + [0, 1, 2].map(function (i) { return '<button data-b="' + i + '">🎁</button>'; }).join('') + '</div></div>');
       k = await new Promise(function (res) { self.el.modalBox.querySelectorAll('[data-b]').forEach(function (b) { b.addEventListener('click', function () { self._lk = true; res(+b.dataset.b); }, { once: true }); }); });
       ns.sound.drumroll(0.8);
       await this._beat(800);
@@ -218,7 +218,7 @@
       this._closeModal();
     } else k = Math.floor(Math.random() * 3);
     var v = l[k][1], step = 0;
-    if (!v) { p.gauge = Math.min(6, p.gauge + 2); await this._scene(p, '🎫 宝くじ駅', '🥒', 'はずれ… ゴーヤーだった', 'にがい！ でも体にはいい。', '⚡ 必殺技ゲージ ＋2', 0); return; }
+    if (!v) { p.gauge = Math.min(6, p.gauge + 2); await this._scene(p, '🎫 宝くじイベント', '🥒', 'はずれ… ゴーヤーだった', 'にがい！ でも体にはいい。', '⚡ 必殺技ゲージ ＋2', 0); return; }
     // 当たったら、3回まで「倍にするか、もらって帰るか」
     while (step < 3) {
       var go = p.isHuman ? await this._askChoiceModal('🎫 いま ＋' + yen(v) + '！', '倍に挑戦しますか？ <strong>成功率は50%</strong>。失敗すると、この賞金は0になります。', [{ label: '🔥 倍にする！（' + yen(v * 2) + '）', value: 1 }, { label: '🍀 もらって帰る（' + yen(v) + '）', value: 0 }]) : Math.random() < (this._rankOf(p) >= 2 ? 0.6 : 0.3) ? 1 : 0;
@@ -228,7 +228,7 @@
       if (Math.random() < 0.5) { v *= 2; ns.sound.goal(); if (p.isHuman) this.renderer.addConfetti(ns.NODE_MAP[p.nodeId].x, ns.NODE_MAP[p.nodeId].y, 50); } else { v = 0; break; }
     }
     p.money += v;
-    await this._scene(p, '🎫 宝くじ駅', v ? '🎉' : '💥', v ? (step ? step + '回連続で成功！' : '当たり！') : '欲ばりすぎた…！', v ? '賞金を持って帰ります！' : '賞金は風に乗って、海のむこうへ。', v ? '＋' + yen(v) : '賞金 0', !!v);
+    await this._scene(p, '🎫 宝くじイベント', v ? '🎉' : '💥', v ? (step ? step + '回連続で成功！' : '当たり！') : '欲ばりすぎた…！', v ? '賞金を持って帰ります！' : '賞金は風に乗って、海のむこうへ。', v ? '＋' + yen(v) : '賞金 0', !!v);
   };
 
   // ---------- 月の大ニュース（全員に起きる） ----------
@@ -267,8 +267,7 @@
     var pool = ns.WORLD_NEWS.map(function (_, i) { return i; }).filter(function (i) {
       return used.indexOf(i) === -1 && !(ns.WORLD_NEWS[i][0] === '🚢' && st.treasure) && !(ns.WORLD_NEWS[i][0] === '👹' && st.binbougami.holderId === null);
     });
-    if (pool.length < 4) st.newsUsed = used.slice(-4);
-    if (!pool.length) return;
+    if (!pool.length) { st.newsUsed = used.slice(-4); return; }      // 全部のニュースが出るまで、同じものは出さない
     var k = pick(pool), n = ns.WORLD_NEWS[k];
     st.newsUsed.push(k);
     if (!this._comSkipping()) { ns.sound.settlement(); await this._banner('📢', '月の大ニュース！', '全員に関係のあるできごとです'); }
@@ -329,16 +328,16 @@
   P._lastBattle = async function () {
     var st = this.state, order = (st.spurtOrder || this._order().map(function (p) { return p.id; })).slice().reverse(), self = this, skip = false;
     var human = st.players.some(function (p) { return p.isHuman; });
-    await this.showEventModal({ badge: '⚔️ 最終決戦', title: '台風大魔王との大勝負！！', image: 'assets/king_typhoon.jpg', body: '<p>「さいごに、オレさまと勝負するさー！」</p><p>持ち金の一部を賭けて、サイコロ勝負。<strong>勝てば賭け金が増え、負ければ失います。</strong> 見送ってもかまいません。</p><p class="sub-note">1月の時点で3位・4位だった社長は、サイコロが3個（ほかは2個）。大魔王は2個です。</p>', buttonText: 'うけて立つ！' });
+    await this.showEventModal({ badge: '⚔️ 最終決戦', title: 'キングキジムナーとの大勝負！！', image: 'assets/king_kijimuna.jpg', body: '<p>「さいごに、オレさまと勝負するさー！」</p><p>持ち金の一部を賭けて、サイコロ勝負。<strong>勝てば賭け金が増え、負ければ失います。</strong> 見送ってもかまいません。</p><p class="sub-note">1月の時点で3位・4位だった社長は、サイコロが3個（ほかは2個）。大魔王は2個です。</p>', buttonText: 'うけて立つ！' });
     for (var i = 0; i < 4; i++) {
       var p = st.players[order[i]], dice = i < 2 ? 3 : 2, cash = Math.max(0, p.money), rate;
       if (cash < 1000) { this.addLog('⚔️ ' + p.name + 'は持ち金が足りず、大勝負を見送った', 'info'); continue; }
-      if (p.isHuman) rate = await this._askChoiceModal('⚔️ ' + p.name + 'の大勝負', 'サイコロは <strong>' + dice + '個</strong>（大魔王は2個）。合計が大きいほうが勝ち！　いまの持ち金は ' + yen(cash) + ' です。', [0.5, 0.25, 0.1].map(function (r) { return { label: (r === 0.5 ? '🔥 半分' : r === 0.25 ? '⚔️ 4分の1' : '🍀 1割') + 'を賭ける（' + yen(r100(cash * r)) + '）', value: r }; }).concat([{ label: '🙅 見送る', value: 0 }]));
+      if (p.isHuman) rate = await this._askChoiceModal('⚔️ ' + p.name + 'の大勝負', 'サイコロは <strong>' + dice + '個</strong>（キングは2個）。合計が大きいほうが勝ち！　いまの持ち金は ' + yen(cash) + ' です。', [0.5, 0.25, 0.1].map(function (r) { return { label: (r === 0.5 ? '🔥 半分' : r === 0.25 ? '⚔️ 4分の1' : '🍀 1割') + 'を賭ける（' + yen(r100(cash * r)) + '）', value: r }; }).concat([{ label: '🙅 見送る', value: 0 }]));
       else rate = i < 2 ? pick([0.5, 0.5, 0.25]) : pick([0, 0.1, 0.25]);
       if (!rate) { this.addLog('🙅 ' + p.name + 'は大勝負を見送った', 'info'); continue; }
-      var v = r100(cash * rate), win = await this._versus('⚔️ 最後の大勝負！', p.name + 'が ' + yen(v) + ' を賭けた！', side(p, dice), { name: '台風大魔王', img: 'assets/king_typhoon.jpg', color: '#4a148c', dice: 2 }, false);
+      var v = r100(cash * rate), win = await this._versus('⚔️ 最後の大勝負！', p.name + 'が ' + yen(v) + ' を賭けた！', side(p, dice), { name: 'キングキジムナー', img: 'assets/king_kijimuna.jpg', color: '#4a148c', dice: 2 }, false);
       p.money += win ? v : -v;
-      this.addLog('⚔️ ' + p.name + 'は大魔王に' + (win ? '勝って ＋' : '負けて −') + yen(v) + '！', win ? 'good' : 'bad');
+      this.addLog('⚔️ ' + p.name + 'はキングに' + (win ? '勝って ＋' : '負けて −') + yen(v) + '！', win ? 'good' : 'bad');
       this.updateHUD();
     }
   };
@@ -367,20 +366,19 @@
 
   // ---------- 番の終わりに、会話を読み終わるまで待つ ----------
   var endTurn0 = P._endOfTurnPhase;
-  P._endOfTurnPhase = async function (p) { await this._talkDone(); return endTurn0.call(this, p); };
+  P._endOfTurnPhase = async function (p, quiet) { await this._talkDone(); if (!quiet) await this._readDone(); return endTurn0.call(this, p, quiet); };
 
   // ---------- 地図の宝船 ----------
-  var R = ns.MapRenderer.prototype, quest0 = R._drawQuestMark;
-  R._drawQuestMark = function (ctx, t) {
-    quest0.call(this, ctx, t);
+  var R = ns.MapRenderer.prototype;
+  R._drawTreasure = function (ctx, t) {
     var q = this.gameState.treasure;
     if (!q) return;
     var n = ns.NODE_MAP[q.id], k = this.markScale(), y = n.y - (46 + Math.sin(t * 3) * 5) * k;
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff8e1'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 4 * k;
+    ctx.fillStyle = '#fff8e1'; ctx.strokeStyle = '#ff8a2b'; ctx.lineWidth = 4 * k;
     ctx.beginPath(); ctx.arc(n.x, y, 24 * k, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.font = 28 * k + 'px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('💎', n.x, y + 2 * k);
+    ns.drawIcon(ctx, 'takarabune', n.x, y, 42 * k);
     ctx.restore();
   };
 })(window.OkinawaBusTetsu);

@@ -8,7 +8,7 @@
   // ---------- 演出の進み方 ----------
   // 画面をクリックすると残りを早回しにする
   P._beat = function (ms) {
-    var k = this._hurry ? 0.12 : this._comSkipping() ? 0.45 : this.speedMode === 'fast' ? 0.6 : 1;
+    var k = this._hurry ? 0.12 : this._comSkipping() ? 0.45 : { slow: 1.8, fast: 0.7 }[this.speedMode] || 1.3;
     return new Promise(function (r) { setTimeout(r, ms * k); });
   };
   P._openStage = function (cls, html, color) {
@@ -121,7 +121,7 @@
     var d = this._openStage('goal' + (far ? ' far' : ''), '<div class="rays"></div>' +
       '<div class="kusu"><i class="kl"></i><i class="kr"></i><div class="tare">祝 ' + node.shortName + ' 一番乗り</div></div>' +
       '<h1 class="g-title">' + letters('とうちゃ〜く！！') + '</h1>' +
-      '<div class="g-main"><img class="g-hero" src="' + ch.avatar + '" alt=""><div class="g-text"><div class="g-name">' + player.name + '</div><div class="g-quote">「' + ns.lineOf(player, 'goal', st) + '」</div>' +
+      '<div class="g-main">' + ns.face(player.id, 'l', 'g-hero') + '<div class="g-text"><div class="g-name">' + player.name + '</div><div class="g-quote">「' + ns.lineOf(player, 'goal', st) + '」</div>' +
       '<div class="g-money"><small>援助金</small><b>＋0円</b></div><div class="g-extra"></div></div></div>' +
       '<div class="g-folk">「' + pick(['めんそーれ〜！ よく来たね〜！', 'まってたさ〜！ 島じゅうでお祝いだよ！', 'はいさい！ カチャーシーで歓迎するよ〜！', 'いっぺー にふぇーでーびる！（ほんとうにありがとう）']) + ' 名物の <strong>' + gift.icon + ' ' + gift.name + '</strong> もどうぞ！」</div>' +
       '<div class="crowd">' + crowd.map(function (e, i) { return '<span style="animation-delay:' + (-i * 0.13) + 's">' + e + '</span>'; }).join('') + '</div><div class="g-others"></div>', ch.color);
@@ -146,7 +146,7 @@
     var others = st.players.filter(function (q) { return q.id !== player.id; }), box = d.querySelector('.g-others');
     for (var i = 0; i < others.length; i++) {
       await this._beat(280);
-      box.innerHTML += '<div class="g-oth" style="--c:' + ns.CHARACTERS[others[i].id].color + '"><img src="' + ns.CHARACTERS[others[i].id].avatar + '" alt=""><p>' + ns.lineOf(others[i], 'goalLose', st, player) + '</p></div>';
+      box.innerHTML += '<div class="g-oth" style="--c:' + ns.CHARACTERS[others[i].id].color + '">' + ns.face(others[i].id, 'cao'.charAt(i)) + '<p>' + ns.lineOf(others[i], 'goalLose', st, player) + '</p></div>';
     }
     if (!this._comSkipping()) await this._press(d, '次の目的地は…？'); else await this._beat(1200);
     this._closeStage(d);
@@ -172,7 +172,7 @@
       this.addLog('👹 次の目的地から一番遠い ' + farthest.name + ' にキジムナー貧乏神が憑りついた！', 'bad');
     }
     this.updateHUD();
-    this.renderer.focusNode(player.nodeId, 0.92);
+    this.renderer.focusNode(player.nodeId, ns.ZOOM);
     await this._beat(400);
   };
 
@@ -185,7 +185,7 @@
     this.updateHUD();
     r.fitWholeIsland();
     await this._beat(900);
-    var pool = ns.STATIONS.filter(function (s) { return s.id !== nextId && s.id !== fromId; }), N = 22, self = this;
+    var pool = ns.STATIONS.filter(function (s) { return s.id !== nextId && s.id !== fromId && !s.isAbroad; }), N = 22, self = this;
     var show = function (s) {
       var q = r.worldToScreen(s.x, s.y), box = r.canvas.getBoundingClientRect();
       ring.style.transform = 'translate(' + (q.x + box.left) + 'px,' + (q.y + box.top) + 'px)';
@@ -226,7 +226,7 @@
 
   // 貧乏神がだれに憑くか
   P._binbouShow = async function (target, dist, isKing, list) {
-    var name = isKing ? '台風大魔王' : 'キジムナー貧乏神', self = this;
+    var name = isKing ? 'キングキジムナー' : 'キジムナー貧乏神', self = this;
     var d = this._openStage('bin', '<div class="b-head">' + name + 'の足音が近づいてくる…</div><div class="b-row">' + list.map(function (p) { return '<div class="b-p" data-p="' + p.id + '" style="--c:' + ns.CHARACTERS[p.id].color + '"><img src="' + ns.CHARACTERS[p.id].avatar + '" alt=""><b>' + p.name + '</b></div>'; }).join('') + '</div><img class="b-god" src="assets/' + (isKing ? 'king_typhoon' : 'binbougami') + '.jpg" alt=""><div class="b-text"></div>');
     var cards = [].slice.call(d.querySelectorAll('.b-p')), idx = cards.findIndex(function (c) { return +c.dataset.p === target.id; }), N = cards.length * 3 + idx;
     ns.sound.binbou();
@@ -281,7 +281,7 @@
     var sum = res.reduce(function (a, b) { return a + b; }, 0);
     ns.sound.diceDone();
     tot.innerHTML = (count > 1 ? '合計 ' : '') + '<b>' + sum + '</b> マス進む！' + (count === 1 && sum === 6 ? ' 🎉' : count > 1 && sum === count * 6 ? ' 🎉 ぜんぶ6！！' : '');
-    await self._wait(fast ? 420 : 820);
+    await self._wait(fast ? 500 : 1300 * (this._isWatch() ? 1 : this._pace()));
     ov.removeEventListener('click', tap);
     window.removeEventListener('keydown', key, true);
     ov.classList.remove('open');
@@ -292,8 +292,8 @@
   // ---------- プラス駅・マイナス駅の金額スロット ----------
   P._slot = async function (p, amount, good, title, reason) {
     if (this._comSkipping()) return;
-    var ch = ns.CHARACTERS[p.id], slow = p.isHuman ? 1 : 0.6;
-    var d = el('slot ' + (good ? 'good' : 'badd'), '<img src="' + ch.avatar + '" alt=""><div><div class="s-t">' + title + '</div><div class="s-r">' + reason + '</div><div class="s-n">' + (good ? '＋' : '−') + '？？？</div><div class="s-q"></div></div>');
+    var ch = ns.CHARACTERS[p.id], slow = p.isHuman ? 1 : 0.8;
+    var d = el('slot ' + (good ? 'good' : 'badd'), ns.face(p.id, good ? 'l' : 'c') + '<div><div class="s-t">' + title + '</div><div class="s-r">' + reason + '</div><div class="s-n">' + (good ? '＋' : '−') + '？？？</div><div class="s-q"></div></div>');
     var num = d.querySelector('.s-n');
     for (var i = 0; i < 11; i++) { num.textContent = (good ? '＋' : '−') + yen(Math.round(amount * (0.35 + Math.random() * 1.3) / 100) * 100); ns.sound.playTone(520 + i * 34, 0.05, 'square', 0.05); await this._beat((42 + i * 10) * slow); }
     num.textContent = (good ? '＋' : '−') + yen(amount);
@@ -301,7 +301,7 @@
     d.querySelector('.s-q').textContent = '「' + ns.lineOf(p, good ? 'plus' : 'minus', this.state) + '」';
     if (good) ns.sound.plus(); else ns.sound.minus();
     for (var k = 0; k < 14; k++) { var c = document.createElement('i'); c.textContent = good ? '¥' : '💸'; if (good) c.className = 'coin'; c.style.cssText = 'left:' + (8 + Math.random() * 84) + '%;animation-delay:' + Math.random() * 0.35 + 's'; d.appendChild(c); }
-    await this._beat(1500 * slow + 300);
+    await this._beat(Math.max(1900, ns.readMs(title + reason + d.querySelector('.s-q').textContent) * 0.75));
     d.classList.add('out');
     setTimeout(function () { d.remove(); }, 250);
   };
@@ -311,13 +311,13 @@
     var line = ns.lineOf(p, this._turnLine(p), this.state), q = document.getElementById('turn-quote'), ch = ns.CHARACTERS[p.id];
     q.textContent = '「' + line + '」';
     if (this._comSkipping()) return;
-    this.renderer.say(p.id, line, 2600 + line.length * 90);
+    this.renderer.say(p.id, line);
     var b = document.getElementById('turn-banner');
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-    if (!p.isHuman) return;
+    if (!p.isHuman || document.querySelector('.mcard') || ns.coachOpen && ns.coachOpen()) return;      // 月の札や案内と重ねない
     var d = el('tband', '<div><img src="' + ch.avatar + '" alt=""><span>' + p.name + 'の番！</span></div>');
     d.style.setProperty('--c', ch.color);
-    setTimeout(function () { d.remove(); }, 1250);
+    setTimeout(function () { d.remove(); }, 1900);
   };
 
   // ---------- 月がわり ----------
@@ -326,7 +326,7 @@
     if (!st.players.some(function (p) { return p.isHuman; })) return;
     var d = el('mcard' + (y ? ' newyear' : ''), (y ? '<em>' + st.year + '年目 スタート！</em>' : '') + '<b>' + st.month + '<small>月</small></b><span>' + m.icon + ' ' + m.note + '</span>');
     d.style.setProperty('--c', m.theme);
-    setTimeout(function () { d.remove(); }, 2900);
+    setTimeout(function () { d.remove(); }, 4200);
   };
 
   // ---------- 独占・買い物・大きな知らせ ----------
@@ -334,7 +334,7 @@
     if (this._comSkipping()) return;
     var ch = ns.CHARACTERS[p.id], d = el('mono', '<div class="m-band"><img src="' + ch.avatar + '" alt=""><div><small>' + node.shortName + ' を</small><b>' + letters('独占！！') + '</b><p>「' + ns.lineOf(p, 'mono', this.state) + '」</p></div><div class="m-ic">' + node.properties.map(function (q, i) { return '<span style="animation-delay:' + (0.25 + i * 0.16) + 's">' + q.icon + '</span>'; }).join('') + '</div></div><div class="m-sub">👑 収益2倍！　ライバルは買収できません</div>');
     d.style.setProperty('--c', ch.color);
-    setTimeout(function () { d.remove(); }, 2700);
+    setTimeout(function () { d.remove(); }, 4200);
   };
   P._shake = function (dark) {
     if (this._comSkipping()) return;
@@ -385,7 +385,7 @@
     var st = this.state, self = this, order = [3, 2, 1, 0];
     var d = this._openStage('podium', '<div class="p-head">総合結果発表！！</div><div class="p-row">' + [1, 0, 2, 3].map(function (i) {
       var p = ranking[i].player;
-      return '<div class="p-col r' + i + '" style="--c:' + ns.CHARACTERS[p.id].color + '"><p class="p-q"></p><img src="' + ns.CHARACTERS[p.id].avatar + '" alt=""><b>' + p.name + '</b><div class="p-step"><i>' + (i + 1) + '</i><span></span></div></div>';
+      return '<div class="p-col r' + i + '" style="--c:' + ns.CHARACTERS[p.id].color + '"><p class="p-q"></p>' + ns.face(p.id, 'lgwc'.charAt(i)) + '<b>' + p.name + '</b><div class="p-step"><i>' + (i + 1) + '</i><span></span></div></div>';
     }).join('') + '</div>');
     await this._beat(700);
     for (var k = 0; k < 4; k++) {

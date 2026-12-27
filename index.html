@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>沖縄バス鉄 〜全島すごろく大冒険〜</title>
-  <link rel="stylesheet" href="css/style.css?v=20261227b">
-  <link rel="stylesheet" href="css/mobile.css?v=20261227b">
+  <link rel="stylesheet" href="css/style.css?v=20261228d">
+  <link rel="stylesheet" href="css/mobile.css?v=20261228d">
 </head>
 <body>
 
@@ -15,56 +15,50 @@
       <div class="title-hero-wrap">
         <img src="assets/title_hero.jpg" alt="沖縄バス鉄 キービジュアル" class="title-hero-img">
         <div class="title-logo-overlay">
-          <div class="title-eyebrow">🌺 バス・モノレール・船・飛行機で沖縄の全部の島をめぐるボードゲーム 🚌</div>
           <h1 class="title-logo">沖縄バス鉄</h1>
-          <div class="title-subtitle">〜 めんそーれ！沖縄全島すごろく大冒険 〜</div>
+          <div class="title-subtitle">沖縄の島々をめぐる、すごろくゲーム</div>
         </div>
       </div>
 
-      <div class="title-setup-grid">
-        <div class="setup-col">
-          <h3 class="setup-heading">⚙️ ゲーム設定</h3>
-          <div class="setup-field">
-            <label for="years-select">プレイ年数</label>
-            <select id="years-select" class="setup-select">
-              <option value="1">1年間（サクッとお試し）</option>
-              <option value="3" selected>3年間（おすすめ！）</option>
-              <option value="5">5年間（じっくり対戦）</option>
-            </select>
-          </div>
-          <div class="setup-field">
-            <label for="diff-select">COMの強さ</label>
-            <select id="diff-select" class="setup-select">
-              <option value="easy">よわい（のんびり）</option>
-              <option value="normal" selected>ふつう（バランス）</option>
-              <option value="hard">つよい（ガチ勝負！）</option>
-            </select>
-          </div>
-          <div class="title-feature-pills">
-            <span>🚌 バス停・港・空港283か所</span>
-            <span>🏢 ご当地物件864件</span>
-            <span>✈️⛴️ 与那国から大東まで全島</span>
-            <span>🚝 ゆいレール・🚕 タクシー</span>
-            <span>🎣 釣り・ハーリー・エイサー</span>
-            <span>⚡ 社長ごとの必殺技</span>
-            <span>❗ 名所の2択イベント</span>
-            <span>🏗️ 夢の大事業12</span>
-            <span>👹 キジムナー貧乏神＆台風大魔王</span>
-          </div>
+      <div class="title-main">
+        <button id="btn-continue-game" class="btn-continue-big" style="display:none;">つづきから遊ぶ</button>
+        <button id="btn-start-game" class="btn-start-big">はじめる</button>
+        <div id="tut-pick" class="tut-pick" role="radiogroup" aria-label="チュートリアル">
+          <span>チュートリアル</span>
+          <button type="button" role="radio" data-tut="1" class="on" aria-checked="true">あり</button>
+          <button type="button" role="radio" data-tut="0" aria-checked="false">なし</button>
         </div>
-
-        <div class="setup-col">
-          <h3 class="setup-heading">👥 参加する社長（4社対戦）</h3>
+        <details class="title-setup">
+          <summary>年数・強さ・人数を変える</summary>
+          <div class="setup-row">
+            <label>年数
+              <select id="years-select" class="setup-select">
+                <option value="1">1年（お試し）</option>
+                <option value="3" selected>3年（おすすめ）</option>
+                <option value="5">5年（じっくり）</option>
+                <option value="10">10年（ながい旅）</option>
+                <option value="free">自分で決める</option>
+              </select>
+              <span id="years-free" class="years-free" hidden><input id="years-num" type="number" inputmode="numeric" min="1" max="99" value="20" aria-label="遊ぶ年数"> 年（1〜99）</span>
+            </label>
+            <label>COMの強さ
+              <select id="diff-select" class="setup-select">
+                <option value="easy">よわい</option>
+                <option value="normal" selected>ふつう</option>
+                <option value="hard">つよい</option>
+              </select>
+            </label>
+          </div>
           <div id="setup-players" class="setup-players"></div>
-        </div>
-      </div>
-
-      <div class="title-actions">
-        <button id="btn-start-game" class="btn-start-big">🚌 ゲームをはじめる！</button>
-        <button id="btn-continue-game" class="btn-continue-big" style="display:none;">📂 つづきから遊ぶ</button>
-        <button id="btn-watch" class="btn-help-big">👀 観戦モード</button>
-        <button id="btn-record" class="btn-help-big">📔 旅の記録帳</button>
-        <button id="btn-title-help" class="btn-help-big">📖 あそびかた</button>
+        </details>
+        <nav class="title-links">
+          <button id="btn-title-help">あそびかた</button>
+          <button id="btn-record">スタンプ帳</button>
+          <button id="btn-peace-title">島の記憶</button>
+          <button id="btn-watch">観戦</button>
+          <button id="btn-voice-title">ご意見</button>
+          <button id="btn-kids">こどもモード</button>
+        </nav>
       </div>
     </div>
   </div>
@@ -88,7 +82,9 @@
         <button id="btn-bgm" class="hud-btn">🎵 BGM 入</button>
         <button id="btn-sound" class="hud-btn">🔊 効果音 入</button>
         <button id="btn-speed" class="hud-btn">▶ 速度:ふつう</button>
+        <button id="btn-auto" class="hud-btn" title="あとはコンピュータにまかせて、見ているだけにする">🤖 まかせる</button>
         <button id="btn-help" class="hud-btn">📖 ルール</button>
+        <button id="btn-voice" class="hud-btn">💬 ご意見</button>
         <button id="btn-save" class="hud-btn">💾 保存</button>
         <button id="btn-quit" class="hud-btn hud-btn-sub">🏠</button>
       </div>
@@ -122,17 +118,18 @@
 
         <!-- 右上：カメラ操作コントロール -->
         <div class="map-controls">
-          <button id="btn-cam-current" class="map-ctrl-btn" title="現在の社長を見る">🚌 現在地</button>
-          <button id="btn-cam-dest" class="map-ctrl-btn" title="目的地を見る">🎯 目的地</button>
-          <button id="btn-cam-all" class="map-ctrl-btn" title="沖縄県全体を見る">🗺️ 全体</button>
+          <button id="btn-cam-current" class="map-ctrl-btn mc-me" title="いまの社長の場所を見る"><i data-icon="bus" data-px="34"></i><span>いまの場所</span></button>
+          <button id="btn-cam-dest" class="map-ctrl-btn mc-dest" title="目的地を見る"><i class="mc-emoji">🎯</i><span>目的地</span></button>
+          <button id="btn-cam-all" class="map-ctrl-btn mc-all" title="地図の全体を見る"><i class="mc-emoji">🗺️</i><span>地図の全体</span></button>
           <div class="zoom-pair">
-            <button id="btn-zoom-in" class="map-ctrl-btn" title="拡大">＋</button>
-            <button id="btn-zoom-out" class="map-ctrl-btn" title="縮小">−</button>
+            <button id="btn-zoom-in" class="map-ctrl-btn mc-zoom" title="地図を大きくする"><b>＋</b><span>大きく</span></button>
+            <button id="btn-zoom-out" class="map-ctrl-btn mc-zoom" title="地図を小さくする"><b>−</b><span>小さく</span></button>
           </div>
         </div>
 
-        <!-- 右下：全体の小さな地図（クリックでそこへ移動） -->
-        <canvas id="minimap" class="minimap" width="560" height="231" title="クリックした場所を表示"></canvas>
+        <!-- 右下：いま見ている地域の図と、沖縄県全体の図（クリックでそこへ移動） -->
+        <canvas id="regionmap" class="minimap regionmap" width="560" height="366" title="いま見ている地域（クリックした場所を表示）"></canvas>
+        <canvas id="minimap" class="minimap" width="560" height="342" title="沖縄県全体（クリックした場所を表示）"></canvas>
         <div id="region-banner" class="region-banner"></div>
 
         <!-- 左下：マップ凡例 -->
@@ -143,16 +140,11 @@
           <span><i class="dot dot-card"></i>カード</span>
           <span><i class="dot dot-shop"></i>売場</span>
           <span><i class="dot dot-hw"></i>高速道路</span>
-          <span><i class="dot dot-quiz"></i>クイズ</span>
-          <span>🎣 海上駅</span>
-          <span>❗ びっくり</span>
-          <span>⚔️ 勝負</span>
-          <span>🎫 宝くじ</span>
-          <span>💎 宝船</span>
-          <span>🏗️ 大事業</span>
-          <span>🚝 ゆいレール</span>
-          <span>⚓ 船のりば</span>
-          <span>✈️ 空港</span>
+          <span><i class="dot dot-event"></i>イベント</span>
+          <span><i data-icon="cho" data-px="22"></i>島の記憶</span>
+          <span><i data-icon="mono" data-px="24"></i>ゆいレール</span>
+          <span><i data-icon="ikari" data-px="24"></i>船のりば</span>
+          <span><i data-icon="hikoki" data-px="24"></i>空港</span>
         </div>
 
         <!-- 下中央：アクションパネル（人間プレイヤーのコマンド時） -->
@@ -173,10 +165,6 @@
             <span class="ab-icon">⚡</span>
             <span class="ab-label" id="skill-label">必殺技</span>
           </button>
-          <button id="btn-quest" class="action-btn action-quest">
-            <span class="ab-icon">📦</span>
-            <span class="ab-label">依頼</span>
-          </button>
           <button id="btn-assets-modal" class="action-btn action-assets">
             <span class="ab-icon">🏢</span>
             <span class="ab-label">資産</span>
@@ -188,23 +176,31 @@
         <button id="btn-skip-com" class="skip-com" style="display:none;">⏩ COMの番を早送り <small>Space</small></button>
         <!-- 観戦モードの操作（watch.js） -->
         <div id="watch-bar" class="watch-bar" style="display:none;"></div>
-        <!-- はじめてガイド（サイコロなどのボタンの上に出る） -->
-        <div id="guide-tip" class="guide-tip" style="display:none;"></div>
       </div>
 
       <!-- 右サイドバー -->
       <aside class="side-panel">
+        <div id="side-tabs" class="side-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="chat">💬 おしゃべり</button>
+          <button type="button" role="tab" data-tab="info">🏆 順位・記録</button>
+        </div>
+        <div class="chat-pane">
+          <div id="chat-faces" class="chat-faces"></div>
+          <div id="chat-feed" class="chat-feed"></div>
+        </div>
+        <div class="info-pane">
         <div class="side-section">
           <div class="side-title">🏆 社長ランキング</div>
           <div id="players-list" class="players-list"></div>
         </div>
         <div class="side-section">
-          <div class="side-title">📔 ミッション <button id="btn-stamps" class="mini-btn">スタンプ帳</button></div>
+          <div class="side-title">📔 ミッション <button id="btn-stamps" class="mini-btn">スタンプ帳</button><button id="btn-peace-side" class="mini-btn mini-peace">島の記憶</button></div>
           <div id="mission-box" class="mission-box"></div>
         </div>
         <div class="side-section side-log-section">
           <div class="side-title">📢 沖縄バス鉄ニュース</div>
           <div id="news-log" class="news-log"></div>
+        </div>
         </div>
       </aside>
     </div>
@@ -230,22 +226,40 @@
   <div id="toast-msg" class="toast-msg"></div>
 
   <!-- スクリプト（file:// 直開き対応のためクラシック読み込み） -->
-  <script src="js/worldData.js?v=20261227b"></script>
-  <script src="js/worldData2.js?v=20261227b"></script>
-  <script src="js/mapGeo.js?v=20261227b"></script>
-  <script src="js/squares.js?v=20261227b"></script>
-  <script src="js/mapData.js?v=20261227b"></script>
-  <script src="js/audio.js?v=20261227b"></script>
-  <script src="js/renderer.js?v=20261227b"></script>
-  <script src="js/ai.js?v=20261227b"></script>
-  <script src="js/game.js?v=20261227b"></script>
-  <script src="js/fun.js?v=20261227b"></script>
-  <script src="js/talk.js?v=20261227b"></script>
-  <script src="js/events.js?v=20261227b"></script>
-  <script src="js/show.js?v=20261227b"></script>
-  <script src="js/transit.js?v=20261227b"></script>
-  <script src="js/drama.js?v=20261227b"></script>
-  <script src="js/watch.js?v=20261227b"></script>
-  <script src="js/mobile.js?v=20261227b"></script>
+  <script src="js/worldData.js?v=20261228d"></script>
+  <script src="js/worldData2.js?v=20261228d"></script>
+  <script src="js/worldData3.js?v=20261228d"></script>
+  <script src="js/insetGeo.js?v=20261228d"></script>
+  <script src="js/baseGeo.js?v=20261228d"></script>
+  <script src="js/mapGeo.js?v=20261228d"></script>
+  <script src="js/kidsData.js?v=20261228d"></script>
+  <script src="js/squares.js?v=20261228d"></script>
+  <script src="js/mapData.js?v=20261228d"></script>
+  <script src="js/heading.js?v=20261228d"></script>
+  <script src="js/iconAtlas.js?v=20261228d"></script>
+  <script src="js/icons.js?v=20261228d"></script>
+  <script src="js/audio.js?v=20261228d"></script>
+  <script src="js/renderer.js?v=20261228d"></script>
+  <script src="js/maps.js?v=20261228d"></script>
+  <script src="js/labels.js?v=20261228d"></script>
+  <script src="js/ai.js?v=20261228d"></script>
+  <script src="js/game.js?v=20261228d"></script>
+  <script src="js/fun.js?v=20261228d"></script>
+  <script src="js/talk.js?v=20261228d"></script>
+  <script src="js/events.js?v=20261228d"></script>
+  <script src="js/show.js?v=20261228d"></script>
+  <script src="js/transit.js?v=20261228d"></script>
+  <script src="js/drama.js?v=20261228d"></script>
+  <script src="js/peace.js?v=20261228d"></script>
+  <script src="js/area.js?v=20261228d"></script>
+  <script src="js/fest.js?v=20261228d"></script>
+  <script src="js/voice.js?v=20261228d"></script>
+  <script src="js/watch.js?v=20261228d"></script>
+  <script src="js/kids.js?v=20261228d"></script>
+  <script src="js/chatData.js?v=20261228d"></script>
+  <script src="js/chat.js?v=20261228d"></script>
+  <script src="js/tutorial.js?v=20261228d"></script>
+  <script src="js/ruby.js?v=20261228d"></script>
+  <script src="js/mobile.js?v=20261228d"></script>
 </body>
 </html>

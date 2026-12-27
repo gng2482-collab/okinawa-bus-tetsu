@@ -3,6 +3,7 @@
 !/index.html
 !/assets/
 !/assets/**/*.jpg
+!/assets/**/*.webp
 !/assets/map/
 !/assets/music/
 !/assets/music/*.js

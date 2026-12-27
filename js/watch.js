@@ -4,10 +4,13 @@
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function $(id) { return document.getElementById(id); }
   // 速さ：待ち時間にかける倍率
-  var SP = [['🐢 ゆっくり', 1.5], ['▶ ふつう', 1], ['⏩ 3倍', 0.33], ['🚀 10倍', 0.1]];
+  var SP = [['ゆっくり', 1.5], ['ふつう', 1], ['3倍', 0.33], ['10倍', 0.1]];
 
   P._isWatch = function () { return !!this.state && !this.state.players.some(function (p) { return p.isHuman; }); };
   P._watchK = function () { return this._isWatch() ? SP[this._ws === undefined ? 1 : this._ws][1] : 1; };
+
+  var pace0 = P._pace;
+  P._pace = function () { return this._isWatch() ? this._watchK() : pace0.call(this); };
 
   // ---------- 待ち時間（倍速と一時停止） ----------
   P._holdIfPaused = async function () { while (this._paused && this._isWatch()) await new Promise(function (r) { setTimeout(r, 120); }); };
@@ -55,15 +58,17 @@
     if (!open || this._paused) { this._mSeen = null; }
     else if (this._mSeen !== box.innerHTML.length) { this._mSeen = box.innerHTML.length; this._mAt = Date.now(); }
     else {
-      var end = this.state.ended, b = box.querySelector('.btn-primary'), need = end ? 1e9 : (1500 + Math.min(4500, box.innerText.length * 28)) * Math.max(0.12, this._watchK());
+      var end = this.state.ended, b = box.querySelector('.btn-primary'), need = end && /結果発表/.test(box.innerText.replace(/\s/g, '')) ? 1e9 : (1500 + Math.min(4500, box.innerText.length * 28)) * Math.max(0.12, this._watchK());
       if (b && Date.now() - this._mAt > need) { this._mSeen = null; b.click(); }
     }
     // カメラ
     var c = this._cam, r = this.renderer;
-    if (c === 'all' && !document.querySelector('.stagefx')) { r.targetCamX = ns.WORLD_WIDTH / 2; r.targetCamY = ns.WORLD_HEIGHT / 2; r.targetZoom = r.minZoom(); }
+    if (c === 'all' && !document.querySelector('.stagefx')) { r.targetCamX = ns.VIEW.x + ns.VIEW.w / 2; r.targetCamY = ns.VIEW.y + ns.VIEW.h / 2; r.targetZoom = r.minZoom(); }
     else if (typeof c === 'number' && !document.querySelector('.stagefx')) { var q = r.busVisualPos[c] || ns.NODE_MAP[this.state.players[c].nodeId]; r.targetCamX = q.x; r.targetCamY = q.y; r.targetZoom = 0.7; }
     self._watchRank();
   };
+  var hud0 = P.updateHUD;
+  P.updateHUD = function () { var r = hud0.apply(this, arguments); if (this.state) this._syncAuto(); return r; };
   P._setPause = function (v) { this._paused = v; $('w-pause').textContent = v ? '▶ 再開' : '⏸ 一時停止'; $('w-pause').classList.toggle('on', v); };
 
   // ---------- 順位と予想 ----------
@@ -91,7 +96,7 @@
     [/^🤝 (.+)が (.+) の「(.+?)」/, ['$1が$2の「$3」を買い取りました！'], ['おだやかじゃないですね〜。']],
     [/^👹 キジムナー貧乏神「/, ['ああー！ 貧乏神がまた悪さをしています！'], ['早くだれかにくっつけたいですね。']],
     [/^👻 (.+)が(.+)に(.+)をなすりつけた/, ['すれちがいざま！ $1が$2に$3をなすりつけたー！'], ['これがこのゲームのこわいところさ〜。']],
-    [/^⚡🌀 警報発令/, ['たいへんです！ 台風大魔王があらわれました！！'], ['全員、にげてー！']],
+    [/^⚡🌀 警報発令/, ['たいへんです！ キングキジムナーがあらわれました！！'], ['全員、にげてー！']],
     [/^🌀 台風発生！ 【(.+?)】/, ['$1に台風です！ 船と飛行機が止まります！'], ['右下の地図の🌀を見てくださいね。']],
     [/^⚡ (.+)の必殺技「(.+?)」/, ['$1の必殺技、「$2」が炸裂ーー！'], null],
     [/^🚕 (.+)はタクシー/, ['$1、ここでタクシーを使います！'], ['お金で時間を買う作戦ですね。']],
@@ -121,10 +126,10 @@
     if (this.state && this._takeover !== undefined && this._takeover !== null) {
       var q = this.state.players[this._takeover];
       this._takeover = null; this._cam = 'auto'; this._setPause(false);
-      q.isHuman = true;
-      this.addLog('🎮 ' + q.name + 'を、ここからはあなたが操作します！', 'highlight');
-      this.showToast('🎮 ' + q.name + 'に交代しました！ 番が来たら操作できます');
-      this._watchTick();
+      q.isHuman = true; q.auto = false;
+      this.addLog('🎮 ' + q.name + 'を、ここからは自分で操作します！', 'highlight');
+      this.showToast('🎮 ' + q.name + 'を操作できます！');
+      this._watchTick(); this._syncAuto();
     }
     if (this._isWatch()) {
       var st = this.state, p = st.players[st.currentPlayerIndex], tot = st.players.map(function (x) { return ns.calcTotalAssets(st, x); }), ord = [0, 1, 2, 3].sort(function (a, b) { return tot[b] - tot[a]; });
@@ -179,6 +184,46 @@
       });
     });
   };
+  // ---------- 途中からコンピュータにまかせる（乱入の反対） ----------
+  P._syncAuto = function () {
+    var st = this.state, auto = st && st.players.some(function (p) { return p.auto; }), b = $('btn-auto');
+    b.style.display = this._isWatch() ? 'none' : '';
+    b.textContent = auto ? '🤖 まかせる・もどす' : '🤖 まかせる';
+    $('w-join').textContent = auto ? '🎮 自分で続ける' : '🎮 乱入';
+  };
+  P._openAuto = async function () {
+    var st = this.state, self = this;
+    if (!st || st.ended) return;
+    if (this.el.modalBackdrop.classList.contains('open') || document.querySelector('.stagefx') || document.querySelector('.scene')) { this.showToast('いま出ている画面が終わってから押してください'); return; }
+    var hs = st.players.filter(function (p) { return p.isHuman; }), list = [];
+    hs.forEach(function (p) { list.push({ label: '🤖 ' + (hs.length > 1 ? p.name + 'を' : 'あとは') + 'コンピュータにまかせる', value: 'a' + p.id }); });
+    st.players.forEach(function (p) { if (p.auto) list.push({ label: '🎮 ' + p.name + 'を、自分の操作にもどす', value: 'h' + p.id }); });
+    var v = await this._askChoiceModal('🤖 コンピュータにまかせる', hs.length > 1 ? 'まかせる社長を選んでください。いつでも元にもどせます' : 'ここからは見ているだけで進みます。いつでも「自分で続ける」で元にもどれます（まかせている間のスタンプと優勝は、記録に入りません）', list);
+    if (!v) return;
+    if (v.charAt(0) === 'h') { this._takeover = +v.slice(1); this.showToast('🎮 次の番から操作できます'); return; }
+    this._handOver(st.players[+v.slice(1)]);
+  };
+  P._handOver = async function (p) {
+    while (this.phase === 'animating' && this.moveSession) await new Promise(function (r) { setTimeout(r, 80); });   // 1マス動いている途中なら、着くまで待つ
+    var st = this.state, mine = st.players[st.currentPlayerIndex] === p, ph = this.phase, ms = this.moveSession;
+    p.isHuman = false; p.auto = true; st.watch = false;   // 自分のゲームなので、観戦中もセーブは続ける
+    this._cam = 'auto'; this._ws = this._ws === undefined ? 1 : this._ws; this._paused = false;
+    this.addLog('🤖 ' + p.name + 'を、コンピュータにまかせました', 'highlight');
+    this._syncWatch(); this._watchTick(); this._syncAuto();
+    if (this._isWatch()) this._cast(0, 'ここからはコンピュータが運転します！ ゆっくりご覧ください！');
+    if (!mine) { this.updateHUD(); return; }
+    // 番の途中だったときは、その続きから代わりに進める
+    if (ph === 'command') { this.phase = 'animating'; this.el.actionPanel.style.display = 'none'; this.updateHUD(); await this._delay(500); await this._runComTurn(p); }
+    else if (ph === 'moving' && ms) {
+      this.phase = 'animating'; this.moveSession = null;
+      this.el.moveGuideBar.style.display = 'none';
+      this.renderer.nextStepNodeIds = []; this.renderer.reachableNodeIds = []; this.renderer.previewPath = [];
+      this.updateHUD();
+      await this._autoWalkPath(p, ns.AI.chooseBestPath(st, p, ms.reachable), ms.path);
+      await this._arriveAtNode(p, ns.NODE_MAP[p.nodeId]);
+    }
+  };
+
   var ens0 = P._ensureState;
   P._ensureState = function () {
     ens0.call(this);
@@ -193,18 +238,21 @@
 
   window.addEventListener('DOMContentLoaded', function () {
     var g = ns.game, bar = $('watch-bar');
-    bar.innerHTML = '<div id="w-cast" class="w-cast"></div><div class="w-row"><button id="w-pause">⏸ 一時停止</button>' + SP.map(function (s, i) { return '<button data-sp="' + i + '">' + s[0] + '</button>'; }).join('') + '<i></i><span>🎥</span><button data-cam="auto">おまかせ</button>' +
-      ns.CHARACTERS.map(function (c, i) { return '<button data-cam="' + i + '" class="w-face" title="' + c.defaultName + 'を追う" style="--c:' + c.color + '"><img src="' + c.avatar + '" alt=""></button>'; }).join('') + '<button data-cam="all">🗺️ 全体</button><i></i><button id="w-join">🎮 乱入</button><span id="w-guess"></span></div>';
+    bar.innerHTML = '<div id="w-cast" class="w-cast"></div><div class="w-row"><button id="w-pause">⏸ 一時停止</button>' + SP.map(function (s, i) { return '<button data-sp="' + i + '">' + s[0] + '</button>'; }).join('') + '<i></i><button data-cam="auto" title="いま動いている社長を追う">🎥 自動</button>' +
+      ns.CHARACTERS.map(function (c, i) { return '<button data-cam="' + i + '" class="w-face" title="' + c.defaultName + 'を追う" style="--c:' + c.color + '"><img src="' + c.avatar + '" alt=""></button>'; }).join('') + '<i></i><button id="w-join">🎮 乱入</button><span id="w-guess"></span></div>';
     $('btn-watch').addEventListener('click', function () { ns.sound.click(); g._startWatch(); });
     $('w-pause').addEventListener('click', function () { ns.sound.click(); g._pausedByModal = false; g._setPause(!g._paused); });
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.sp) { g._ws = +b.dataset.sp; ns.sound.click(); }
-      if (b.dataset.cam) { g._cam = isNaN(+b.dataset.cam) ? b.dataset.cam : +b.dataset.cam; ns.sound.click(); g.renderer.lockCam = g._cam !== 'auto'; if (g._cam === 'auto') g.renderer.focusNode(g.state.players[g.state.currentPlayerIndex].nodeId, 0.92); }
+      if (b.dataset.cam) { g._cam = isNaN(+b.dataset.cam) ? b.dataset.cam : +b.dataset.cam; ns.sound.click(); g.renderer.lockCam = g._cam !== 'auto'; if (g._cam === 'auto') g.renderer.focusNode(g.state.players[g.state.currentPlayerIndex].nodeId, ns.ZOOM); }
       g._syncWatch();
     });
+    $('btn-auto').addEventListener('click', function () { document.body.classList.remove('m-menu', 'm-side'); ns.sound.click(); g._openAuto(); });
     $('w-join').addEventListener('click', async function () {
+      var au = g.state.players.filter(function (p) { return p.auto; });
+      if (au.length === 1) { ns.sound.click(); g._takeover = au[0].id; if (g._paused) { g._pausedByModal = false; g._setPause(false); } g.showToast('🎮 次の番から、自分で操作できます'); return; }
       if (g.el.modalBackdrop.classList.contains('open') || document.querySelector('.stagefx')) { g.showToast('できごとが終わってから押してください'); return; }
       g._mine = true; if (!g._paused) { g._pausedByModal = true; g._setPause(true); }
       var v = await g._askChoiceModal('🎮 乱入する', 'どの社長になりますか？ 次の番から、あなたが操作します', g.state.players.map(function (p) { return { label: ns.CHARACTERS[p.id].emoji + ' ' + p.name + '（総資産 ' + ns.formatMoney(ns.calcTotalAssets(g.state, p)) + '）', value: p.id }; }));

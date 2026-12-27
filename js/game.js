@@ -2,13 +2,13 @@
 window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
 
 (function (ns) {
-  var SAVE_KEY = 'okinawa_bus_tetsu_save_v2';
+  var SAVE_KEY = 'okinawa_bus_tetsu_save_v2' + (ns.KIDS ? '_kids' : '');
 
   function OkinawaBusGame() {
     this.state = null;
     this.renderer = null;
     this.phase = 'title'; // 'title' | 'idle' | 'command' | 'moving' | 'animating' | 'modal' | 'gameover'
-    this.speedMode = 'normal'; // 'normal' | 'fast'
+    this.speedMode = 'normal'; // 'slow' | 'normal' | 'fast' | 'com'
     this.moveSession = null;   // { path: [], remaining: 0, reachable: {} }
     this.pendingModalResolve = null;
 
@@ -66,7 +66,6 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       btnAssetsModal: document.getElementById('btn-assets-modal'),
       btnSkill: document.getElementById('btn-skill'),
       skillLabel: document.getElementById('skill-label'),
-      btnQuest: document.getElementById('btn-quest'),
       btnStamps: document.getElementById('btn-stamps'),
       btnRecord: document.getElementById('btn-record'),
       missionBox: document.getElementById('mission-box'),
@@ -101,6 +100,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     this.renderer.onNodeHover = function (node, cx, cy) {
       self._handleNodeHover(node, cx, cy);
     };
+    canvas.addEventListener('pointerdown', function () { self._readTill = 0; });   // 読み終わったら、地図をさわって先へ進める
     this.renderer.startLoop();
   };
 
@@ -146,11 +146,6 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       ns.sound.click();
       self.useSkill(self.state.players[self.state.currentPlayerIndex]);
     });
-    this.el.btnQuest.addEventListener('click', function () {
-      if (self.phase !== 'command') return;
-      ns.sound.click();
-      self.openQuestBoard(self.state.players[self.state.currentPlayerIndex], true);
-    });
     this.el.btnStamps.addEventListener('click', function () { ns.sound.click(); self.openStampBook(); });
     this.el.btnRecord.addEventListener('click', function () { ns.sound.init(); ns.sound.click(); self.openRecordBook(); });
     this.el.moveChips.addEventListener('click', function (e) {
@@ -173,12 +168,12 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       ns.sound.click();
       if (!self.state) return;
       var p = self.state.players[self.state.currentPlayerIndex];
-      self.renderer.focusNode(p.nodeId, 0.92);
+      self.renderer.focusNode(p.nodeId, ns.ZOOM);
     });
     this.el.btnCamDest.addEventListener('click', function () {
       ns.sound.click();
       if (!self.state) return;
-      self.renderer.focusNode(self.state.destinationId, 0.92);
+      self.renderer.focusNode(self.state.destinationId, ns.ZOOM);
     });
     this.el.btnCamAll.addEventListener('click', function () {
       ns.sound.click();
@@ -199,10 +194,10 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       self.el.btnSound.classList.toggle('is-off', !on);
     });
     this.el.btnSpeed.addEventListener('click', function () {
-      self._setSpeed({ normal: 'fast', fast: 'com', com: 'normal' }[self.speedMode]);
-      self.showToast({ normal: 'ゲーム速度を「ふつう」にしました', fast: 'ゲーム速度を「はやい」にしました', com: 'COMの番だけ早送りにします' }[self.speedMode]);
+      self._setSpeed({ normal: 'slow', slow: 'fast', fast: 'com', com: 'normal' }[self.speedMode]);
+      self.showToast({ normal: 'ゲーム速度を「ふつう」にしました', slow: 'ゲーム速度を「ゆっくり」にしました', fast: 'ゲーム速度を「はやい」にしました', com: 'COMの番だけ早送りにします' }[self.speedMode]);
     });
-    try { var sp = localStorage.getItem('okinawa_bus_tetsu_speed'); if (sp === 'fast' || sp === 'com') this._setSpeed(sp); } catch (e) {}
+    try { var sp = localStorage.getItem('okinawa_bus_tetsu_speed'); if (sp === 'slow' || sp === 'fast' || sp === 'com') this._setSpeed(sp); } catch (e) {}
     // このターンのCOMだけ早送り（ボタンか Space）。自分の番が来たら元に戻る
     this._skipNow = function () { self._skipCom = true; self.el.btnSkipCom.style.display = 'none'; };
     this.el.btnSkipCom.addEventListener('click', function () { ns.sound.click(); self._skipNow(); });
@@ -220,6 +215,13 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     });
 
     // キーボードショートカット（矢印キーでの移動・Enter/Spaceでのサイコロ）
+    // 年数：「自分で決める」を選んだら、数字の欄を出す
+    this.el.yearsSelect.addEventListener('change', function () {
+      var free = this.value === 'free', num = document.getElementById('years-num');
+      document.getElementById('years-free').hidden = !free;
+      if (free) { num.focus(); num.select(); }
+    });
+    document.getElementById('years-num').addEventListener('change', function () { this.value = Math.max(1, Math.min(99, parseInt(this.value, 10) || 3)); });
     window.addEventListener('keydown', function (e) {
       // Enter / Space：サイコロを振る・お知らせを閉じる
       if ((e.key === 'Enter' || e.key === ' ') && !/INPUT|SELECT/.test(document.activeElement.tagName)) {
@@ -256,18 +258,29 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     return !st.players[Math.min(st.currentPlayerIndex, st.players.length - 1)].isHuman && st.players.some(function (p) { return p.isHuman; });
   };
   OkinawaBusGame.prototype._rate = function () {
-    return this._comSkipping() ? 0.09 : this.speedMode === 'fast' ? 0.42 : 1;
+    return this._comSkipping() ? 0.06 : this._pace();
+  };
+  // 速さのボタンの倍率（「ふつう」を1とした、かかる時間）
+  OkinawaBusGame.prototype._pace = function () { return { slow: 1.5, fast: 0.45 }[this.speedMode] || 1; };
+  // 文を読むのにかかる時間（ミリ秒）。1秒に約7文字で、目を向ける時間を足す
+  ns.readMs = function (text) { return 1000 + String(text).replace(/<[^>]+>/g, '').length * 140; };
+  // 画面に出した文を、読み終わる時こく。番がかわる前に、ここまで待つ（地図をさわると、待たずに進む）
+  OkinawaBusGame.prototype._noteRead = function (text) { this._readTill = Math.max(this._readTill || 0, performance.now() + ns.readMs(text) * this._pace()); };
+  OkinawaBusGame.prototype._readDone = async function () {
+    var t0 = performance.now();
+    while (!this._comSkipping() && performance.now() < Math.min(this._readTill || 0, t0 + 6000 * this._pace())) await new Promise(function (r) { setTimeout(r, 80); });
+    this._readTill = 0;
   };
   OkinawaBusGame.prototype._setSpeed = function (mode) {
     this.speedMode = mode;
-    this.el.btnSpeed.textContent = { normal: '▶ 速度:ふつう', fast: '⚡ 速度:はやい', com: '⏩ COMだけ早送り' }[mode];
+    this.el.btnSpeed.textContent = { normal: '▶ 速度:ふつう', slow: '🐢 速度:ゆっくり', fast: '⚡ 速度:はやい', com: '⏩ COMだけ早送り' }[mode];
     try { localStorage.setItem('okinawa_bus_tetsu_speed', mode); } catch (e) {}
   };
 
   OkinawaBusGame.prototype._delay = function (ms) {
     var factor = this._rate();
     return new Promise(function (resolve) {
-      setTimeout(resolve, Math.max(factor < 0.2 ? 15 : 40, Math.floor(ms * factor)));
+      setTimeout(resolve, Math.max(factor < 0.2 ? 15 : 40, Math.floor(ms * factor * 1.6)));
     });
   };
 
@@ -296,7 +309,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         var parsed = JSON.parse(raw);
         if (parsed && parsed.players && parsed.year) {
           this.el.btnContinueGame.style.display = 'inline-flex';
-          this.el.btnContinueGame.textContent = '📂 つづきから遊ぶ（' + parsed.year + '年目 ' + parsed.month + '月）';
+          this.el.btnContinueGame.textContent = 'つづきから（' + parsed.year + '年目 ' + parsed.month + '月）';
           return;
         }
       }
@@ -330,7 +343,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   };
 
   OkinawaBusGame.prototype.startNewGame = function () {
-    var totalYears = parseInt(this.el.yearsSelect.value, 10) || 3;
+    var ys = this.el.yearsSelect.value, totalYears = Math.max(1, Math.min(99, parseInt(ys === 'free' ? document.getElementById('years-num').value : ys, 10) || 3));
     var difficulty = this.el.diffSelect.value || 'normal';
     var players = [];
 
@@ -410,7 +423,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     this.renderer.gameState = this.state;
     this.renderer.busVisualPos = {};
     this.renderer.resize();
-    this.renderer.focusNode('naha_bt', 0.92);
+    this.renderer.focusNode('naha_bt', ns.ZOOM);
     this.renderer.zoom = this.renderer.minZoom();
     this._bgm();
     this.updateHUD();
@@ -436,6 +449,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var ps = !first && this.state ? this.state.players : [];
     var pick = function (lo, hi, near) {
       return ns.STATIONS.filter(function (st) {
+        if (st.isAbroad) return false;   // 本土と海外は目的地にならない
         var d = ns.getDistance(excludeId, st.id);
         return st.id !== excludeId && d >= lo && d <= hi && (!first || byRoad(st.id) && !st.isSea) && ps.every(function (p) { return ns.getDistance(p.nodeId, st.id) >= near; });
       });
@@ -451,7 +465,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     // 離島は駅が多いので、駅の数ではなく「島の集まり」ごとに選ぶ。本島が約半分になるようにする
     var by = {};
     c.forEach(function (n) { var k = /^(那覇|南部|中部|北部|やんばる)$/.test(n.region) ? '本島' : n.region; (by[k] = by[k] || []).push(n); });
-    var ks = Object.keys(by), w = ks.map(function (k) { return k === '本島' ? 6 : k === '大東' ? 0.3 : k === '宮古' || k === '八重山' ? 1.5 : 1; }), r = Math.random() * w.reduce(function (x, y) { return x + y; }, 0), i = 0;
+    var ks = Object.keys(by), w = ks.map(function (k) { return k === '本島' ? 6 : k === '大東' ? 0.3 : k === '宮古' || k === '八重山' ? 1.5 : k === '奄美' ? 0.8 : 1; }), r = Math.random() * w.reduce(function (x, y) { return x + y; }, 0), i = 0;
     while (i < ks.length - 1 && (r -= w[i]) > 0) i++;
     c = by[ks[i]];
     return c[Math.floor(Math.random() * c.length)].id;
@@ -493,7 +507,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var ch = ns.CHARACTERS[currP.id];
     this.el.turnAvatar.src = ch.avatar;
     this.el.turnBanner.style.borderColor = ch.color;
-    this.el.turnTitle.textContent = currP.name + (currP.isHuman ? 'のターン！' : '（COM）のターン');
+    this.el.turnTitle.textContent = currP.name + (currP.isHuman ? 'のターン！' : currP.auto ? '（おまかせ中）' : '（COM）のターン');
     var subText = '現在地: ' + ns.NODE_MAP[currP.nodeId].name + '　／　目的地まであと ' + dist + ' マス';
     if (currP.discountActive) subText += '　🏷️物件半額中！';
     this.el.turnSub.textContent = subText;
@@ -523,7 +537,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       var binbouBadge = '';
       if (hasBinbou) {
         binbouBadge = st.binbougami.isKing
-          ? '<span class="badge-king">🌀台風大魔王</span>'
+          ? '<span class="badge-king">🌀キングキジムナー</span>'
           : '<span class="badge-binbou">👹貧乏神</span>';
       }
 
@@ -532,7 +546,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           '<div class="pc-rank rank-' + rankMap[p.id] + '">' + rankMap[p.id] + '位</div>' +
           '<img src="' + pch.avatar + '" class="pc-avatar" alt="' + p.name + '">' +
           '<div class="pc-name-wrap">' +
-            '<div class="pc-name">' + p.name + (p.isHuman ? '' : '<span class="tag-com">COM</span>') + '</div>' +
+            '<div class="pc-name">' + p.name + (p.isHuman ? '' : '<span class="tag-com">' + (p.auto ? 'おまかせ' : 'COM') + '</span>') + '</div>' +
             '<div class="pc-loc">📍 ' + ns.NODE_MAP[p.nodeId].shortName + '（残' + pDist + '）</div>' +
           '</div>' +
           binbouBadge +
@@ -540,7 +554,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         '<div class="pc-stats">' +
           '<div class="pc-stat"><span class="lbl">持ち金</span><span class="val ' + (p.money < 0 ? 'neg' : '') + '">' + (secret && !p.isHuman ? '？？？' : ns.formatMoney(p.money)) + '</span></div>' +
           '<div class="pc-stat"><span class="lbl">総資産</span><span class="val total">' + (secret ? '？？？' : ns.formatMoney(total)) + '</span></div>' +
-          '<div class="pc-stat-mini">🏢 物件 ' + propCount + '件　🃏 カード ' + p.cards.length + '枚' + (p.skipTurns > 0 ? '　🚦渋滞中' : '') + '<br>📔 スタンプ ' + Object.keys(p.stamps).length + '　📦 配達 ' + p.questsDone + (p.guard > 0 ? '　🛡️守り中' : '') + '</div>' +
+          '<div class="pc-stat-mini">🏢 物件 ' + propCount + '件　🃏 カード ' + p.cards.length + '枚' + (p.skipTurns > 0 ? '　🚦渋滞中' : '') + '<br>📔 スタンプ ' + Object.keys(p.stamps).length + (p.guard > 0 ? '　🛡️守り中' : '') + '</div>' +
         '</div>' +
       '</div>';
     });
@@ -572,7 +586,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(function () {
       t.classList.remove('show');
-    }, 2200 + String(msg).length * 60);
+    }, Math.max(2600, ns.readMs(msg)) + 600);
+    this._noteRead(msg);
   };
 
   // ==================== ターン進行 ====================
@@ -586,7 +601,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     this.renderer.reachableNodeIds = [];
     this.renderer.previewPath = [];
     this.el.moveGuideBar.style.display = 'none';
-    this.renderer.focusNode(player.nodeId, 0.92);
+    this.renderer.focusNode(player.nodeId, ns.ZOOM);
     this._comRecap(player);
     if (player.isHuman) this._skipCom = false;
     this.el.btnSkipCom.style.display = !player.isHuman && !this._comSkipping() && this.state.players.some(function (p) { return p.isHuman; }) ? '' : 'none';
@@ -608,7 +623,6 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
 
     if (player.isHuman) {
       this.phase = 'animating';
-      if (!player.quest) { await this._beat(1150); await this.openQuestBoard(player, false); }
       this.phase = 'command';
       this.el.actionPanel.style.display = 'flex';
       this.updateHUD();
@@ -662,6 +676,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     if (!player.isHuman) {
+      this._peaceStops([player.nodeId], steps, reachable);
       // COMは最適ルートを自動でトコトコ走行
       var bestPath = ns.AI.chooseBestPath(this.state, player, reachable);
       await this._autoWalkPath(player, bestPath);
@@ -686,6 +701,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var ms = this.moveSession;
     var nexts = ns.getNextStepCandidates(ms.path);
     ms.reachable = ns.findReachableTargets(ms.path, ms.remaining, this.state.destinationId);
+    this._peaceStops(ms.path, ms.remaining, ms.reachable);
 
     this.renderer.nextStepNodeIds = nexts;
     this.renderer.reachableNodeIds = Object.keys(ms.reachable);
@@ -723,17 +739,15 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       card: '🟡 カード駅',
       shop: '🟢 カード売り場',
       nice: '✨ ナイスカード駅',
-      quiz: '🟣 クイズ駅（正解で賞金）',
+      event: '🟠 イベント駅（びっくり・勝負・宝くじ・クイズのどれか）',
+      peace: '🦋 島の記憶（まだのマスは、目の数があまっていても止まれます）',
       sea: '🌊 海マス（釣りや海のできごと）',
-      sky: '☁️ 空マス（機内サービス）',
-      happen: '❗ びっくり駅（なにが起きるか分からない！）',
-      duel: '⚔️ 勝負駅（ライバルとサイコロ勝負）',
-      luck: '🎫 宝くじ駅（箱を選んで、倍に挑戦）'
+      sky: '☁️ 空マス（機内サービス）'
     };
 
     var destDist = ns.getDistance(node.id, this.state.destinationId);
     var html = '<div class="tt-title">' + node.name + '</div>' +
-      '<div class="tt-type">' + (typeNames[node.type] || '') + ' ・ ' + node.region + '</div>';
+      '<div class="tt-type">' + (node.eff ? typeNames[node.eff] : typeNames[node.type] || '') + ' ・ ' + node.region + '</div>';
     if (node.busRoute) {
       html += '<div class="tt-route">系統: ' + node.busRoute + '</div>';
     }
@@ -897,7 +911,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           if (other.id !== mover.id && other.nodeId === nid && !(other.guard > 0)) {
             bg.holderId = other.id;
             bg.turnsOnHolder = 0;
-            var name = bg.isKing ? '台風大魔王' : 'キジムナー貧乏神';
+            var name = bg.isKing ? 'キングキジムナー' : 'キジムナー貧乏神';
             ns.sound.binbou();
             this.addLog('👻 ' + mover.name + 'が' + other.name + 'に' + name + 'をなすりつけた！！', 'bad');
             this.renderer.addFloatingText(ns.NODE_MAP[nid].x, ns.NODE_MAP[nid].y, name + 'がなすりついた！', '#e040fb');
@@ -915,7 +929,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       if (holder && holder.nodeId === mover.nodeId && !(mover.guard > 0)) {
         bg.holderId = mover.id;
         bg.turnsOnHolder = 0;
-        var bName = bg.isKing ? '台風大魔王' : 'キジムナー貧乏神';
+        var bName = bg.isKing ? 'キングキジムナー' : 'キジムナー貧乏神';
         ns.sound.binbou();
         this.addLog('😱 ' + mover.name + 'は' + holder.name + 'と同じマスに止まり、' + bName + 'をもらってしまった！', 'bad');
         this.renderer.addFloatingText(ns.NODE_MAP[mover.nodeId].x, ns.NODE_MAP[mover.nodeId].y, bName + 'がうつった！', '#e040fb');
@@ -930,6 +944,11 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     this.updateHUD();
     this.renderer.focusNode(node.id);
 
+    if (node.type === 'peace') {   // 島の記憶のマスでは、会話も貧乏神のいたずらもなし
+      await this._peace(player, node);
+      await this._endOfTurnPhase(player, true);
+      return;
+    }
     this._banter(player);
     // 1. 目的地ピタリ到着チェック！
     if (node.id === this.state.destinationId) {
@@ -937,26 +956,27 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     // 2. マス種別ごとの処理
+    var fest = node.type !== 'sky' && await this._festEvent(player, node);   // 今月の島の行事
     if (node.type === 'station') {
-      await this._spotEvent(player, node);
-      if (node.isSea && node.id !== 'sea_nirai') await this.playFishing(player, node, true);
+      if (ns.PEACE[node.id]) await this._peace(player, node);   // 城跡・御嶽・戦後の場所
+      await this._abroadGift(player, node);
+      if (!fest) await this._spotEvent(player, node);
       await this._handleStationArrive(player, node);
-    } else if (node.type === 'plus') {
+    } else if (node.type === 'plus' || node.eff === 'plus') {
       await this._handlePlusNode(player, node);
-    } else if (node.type === 'minus') {
+    } else if (node.type === 'minus' || node.eff === 'minus') {
       await this._handleMinusNode(player, node);
-    } else if (node.type === 'card' || node.type === 'nice') {
+    } else if (node.type === 'card' || node.type === 'nice' || node.eff === 'card') {
       await this._handleCardNode(player, node, node.type === 'nice');
     } else if (node.type === 'shop') {
       await this._handleShopNode(player, node);
-    } else if (node.type === 'happen') {
-      if (await this._happening(player)) { await this.rollAndMove(1); return; }
-    } else if (node.type === 'duel') {
-      await this._duel(player);
-    } else if (node.type === 'luck') {
-      await this._lucky(player);
-    } else if (node.type === 'quiz') {
-      await this.playQuiz(player, node);
+    } else if (node.type === 'event') {
+      // どれが起きるかは、止まってのお楽しみ
+      var ev = Math.random();
+      if (ev < 0.48) { if (await this._happening(player)) { await this.rollAndMove(1); return; } }
+      else if (ev < 0.68) await this._duel(player);
+      else if (ev < 0.86) await this._lucky(player);
+      else await this.playQuiz(player, node);
     } else if (node.type === 'sea') {
       await this.seaEvent(player, node);
     } else if (node.type === 'sky') {
@@ -982,12 +1002,14 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   OkinawaBusGame.prototype._handleMinusNode = async function (player, node) {
     var mInfo = ns.MONTH_INFO[this.state.month] || ns.MONTH_INFO[4];
     var reasons = node.isHighway
-      ? ['沖縄自動車道の高速バス通行料', '伊芸SAで休憩しすぎた出費']
+      ? ['高速道路の通行料', '伊芸サービスエリアで買いすぎた出費', '高速の工事渋滞で燃料費アップ', '高速バスのタイヤ交換代']
+      : node.type === 'sky' ? ['乱気流で遠回りした燃料費', '手荷物オーバーの追加料金', '機内販売で買いすぎ', '出発おくれで飛んだ予約の取り直し', '空港の売店で買いすぎ']
+      : node.type === 'sea' ? ['しけで遠回りした燃料費', '船よいの薬代', '波をかぶったエンジンの修理代', '港の使用料']
       : ['国道58号の大渋滞で燃料費アップ', '急なスコールで雨具をまとめ買い', '沖縄そばとぜんざいを食べ歩き', 'バスのエアコン整備費用'];
     var reason = reasons[Math.floor(Math.random() * reasons.length)];
     var base = (700 + Math.floor(Math.random() * 1300)) * this._eco();
     var amount = Math.round((base * mInfo.minusMul) / 100) * 100;
-    await this._slot(player, amount, false, '🔴 マイナス駅', reason);
+    await this._slot(player, amount, false, node.type === 'sky' ? '🔴 空のマイナス' : node.type === 'sea' ? '🔴 海のマイナス' : '🔴 マイナス駅', reason);
     player.money -= amount;
     player.gauge = Math.min(6, player.gauge + 1);
     this.renderer.addFloatingText(node.x, node.y, '-' + ns.formatMoney(amount), '#ff5252');
@@ -1130,7 +1152,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           '<div class="modal-body">' +
             '<div class="wallet-bar">💰 ' + player.name + 'の持ち金：<strong>' + ns.formatMoney(player.money) + '</strong>' +
             (player.discountActive ? ' <span class="badge-half">🏷️ うちなー割（全物件半額）発動中！</span>' : '') + '</div>' +
-            '<div class="prop-list">' + rows + '</div>' +
+            '<div class="prop-list">' + rows + '</div>' + ns.areaHtml(self.state, stationNode, player.id) +
             '<p class="sub-note">💡 1つのバス停の物件をすべて買うと「独占」となり、毎年の収益が<strong>2倍</strong>！ 自分の物件は<strong>★増資</strong>（3回まで）で、価値と収益が60%ずつ上がります。' + (self.state.year >= 2 ? 'ライバルの物件は価値の2倍で<strong>買収</strong>できます（独占中の駅はだめ）。' : '') + '</p>' +
           '</div>' +
           '<div class="modal-footer">' +
@@ -1364,7 +1386,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     // ライバル選択が必要なカード
     if (c.type === 'attack_skip' || c.type === 'steal_card' || c.type === 'binbou_transfer') {
       if (c.type === 'binbou_transfer' && this.state.binbougami.holderId !== player.id) {
-        this.showToast('いま自分に貧乏神は憑いていません！（持っていると台風大魔王を自動防御します）');
+        this.showToast('いま自分に貧乏神は憑いていません！（持っているとキングキジムナーを自動防御します）');
         return;
       }
       var rivals = this.state.players.filter(function (p) {
@@ -1459,7 +1481,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     if (c.type === 'warp_random') {
-      var others = ns.STATIONS.filter(function (s) { return s.id !== player.nodeId; });
+      var others = ns.STATIONS.filter(function (s) { return s.id !== player.nodeId && !ns.shut(s); });
       var target = others[Math.floor(Math.random() * others.length)];
       player.nodeId = target.id;
       this.renderer.focusNode(target.id);
@@ -1475,7 +1497,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       var destId = this.state.destinationId;
       var nearNodes = ns.NODES.filter(function (n) {
         var d = ns.getDistance(n.id, destId);
-        return d >= 2 && d <= 7;
+        return d >= 2 && d <= 7 && !ns.shut(n);
       });
       var land = nearNodes[Math.floor(Math.random() * nearNodes.length)] || ns.NODE_MAP[destId];
       player.nodeId = land.id;
@@ -1631,10 +1653,10 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
   };
 
-  // ==================== 貧乏神＆台風大魔王＆ターン終了 ====================
-  OkinawaBusGame.prototype._endOfTurnPhase = async function (player) {
+  // ==================== 貧乏神＆キングキジムナー＆ターン終了 ====================
+  OkinawaBusGame.prototype._endOfTurnPhase = async function (player, quiet) {
     var bg = this.state.binbougami;
-    if (bg && bg.holderId === player.id) {
+    if (!quiet && bg && bg.holderId === player.id) {
       await this._triggerBinbougami(player);
     }
 
@@ -1656,21 +1678,21 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var node = ns.NODE_MAP[player.nodeId];
     this.renderer.focusNode(player.nodeId);
 
-    // 変身チェック（通常 → 台風大魔王 / 台風大魔王 → 通常）
+    // 変身チェック（通常 → キングキジムナー / キングキジムナー → 通常）
     if (!bg.isKing && bg.turnsOnHolder >= 3 && Math.random() < 0.34) {
       bg.isKing = true;
       bg.kingTurnsLeft = 2 + Math.floor(Math.random() * 2);
       ns.sound.typhoon();
       ns.sound.startBgm('typhoon');
-      this.addLog('⚡🌀 警報発令！キジムナー貧乏神が【台風大魔王】に変身した！！', 'bad');
+      this.addLog('⚡🌀 警報発令！キジムナー貧乏神が【キングキジムナー】に変身した！！', 'bad');
       this.updateHUD();
       await this.showEventModal({
-        badge: '⚡ 緊急台風警報！！',
-        title: '台風大魔王（キング・タイフーン）降臨！！',
-        image: 'assets/king_typhoon.jpg',
-        body: '<p>ゴゴゴゴゴ……！！</p>' +
-          '<p><strong>' + player.name + '</strong> に憑いていたキジムナー貧乏神が、恐怖の<strong>台風大魔王</strong>に変身してしまった！</p>' +
-          '<p class="sub-note">大金や物件が吹き飛ばされる前に、誰かにすれ違ってなすりつけろ！！</p>',
+        badge: '⚡ 緊急警報！！',
+        title: 'キングキジムナー降臨！！',
+        image: 'assets/king_kijimuna.jpg',
+        body: '<p>ドスン、ドスン……！</p>' +
+          '<p><strong>' + player.name + '</strong> についていたキジムナー貧乏神が、山より大きないたずら大王<strong>キングキジムナー</strong>に変身！「にひひ、あそぼうさー！」</p>' +
+          '<p class="sub-note">いたずらの大きさも、キング級！ お金や物件を飛ばされる前に、だれかとすれちがって、なすりつけよう！</p>',
         buttonText: 'ひええええ！'
       });
     } else if (bg.isKing) {
@@ -1678,24 +1700,24 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       if (bg.kingTurnsLeft < 0) {
         bg.isKing = false;
         this._bgm();
-        this.addLog('🌤️ 台風一過！台風大魔王が元のキジムナー貧乏神に戻った！', 'info');
+        this.addLog('🌤️ 台風一過！キングキジムナーが元のキジムナー貧乏神に戻った！', 'info');
         this.updateHUD();
       }
     }
 
-    // シーサーのお守りによる自動防御（台風大魔王時）
+    // シーサーのお守りによる自動防御（キングキジムナー時）
     if (bg.isKing) {
       var charmIdx = player.cards.indexOf('shisa_charm');
       if (charmIdx !== -1) {
         player.cards.splice(charmIdx, 1);
         ns.sound.monopoly();
-        this.addLog('🦁 ' + player.name + 'の「シーサーのお守り」が光り、台風大魔王の悪行を防いだ！', 'good');
+        this.addLog('🦁 ' + player.name + 'の「シーサーのお守り」が光り、キングキジムナーのいたずらを防いだ！', 'good');
         if (player.isHuman) {
           await this.showEventModal({
             badge: '🦁 シーサーの守り！',
-            title: '台風大魔王の攻撃をブロック！',
+            title: 'キングキジムナーの攻撃をブロック！',
             image: 'assets/char_shisa.jpg',
-            body: '<p>持っていた<strong>シーサーのお守り</strong>が身代わりになり、台風大魔王の悪行を防ぎました！</p>',
+            body: '<p>持っていた<strong>シーサーのお守り</strong>が身代わりになり、キングキジムナーのいたずらを防ぎました！</p>',
             buttonText: '助かった！'
           });
         }
@@ -1734,7 +1756,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       // 目的地から遠ざかる方向へ1〜2マス移動
       var steps = 1 + Math.floor(Math.random() * 2);
       for (var s = 0; s < steps; s++) {
-        var edges = ns.NODE_MAP[player.nodeId].edges;
+        var edges = ns.openEdges(player.nodeId);
+        if (!edges.length) edges = ns.NODE_MAP[player.nodeId].edges;
         var worst = edges[0];
         var maxD = -1;
         for (var e = 0; e < edges.length; e++) {
@@ -1771,16 +1794,16 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       delete this.state.ownership[victimPropId];
       delete this.state.levels[victimPropId];
       desc = '猛烈な暴風で <strong>' + player.name + '</strong> の物件【<strong>' + prop.name + '</strong>（' + ns.formatMoney(prop.price) + '）】が吹き飛ばされた！！';
-      this.addLog('🌀 台風大魔王の暴風で ' + player.name + ' の「' + prop.name + '」が吹き飛ばされた！！', 'bad');
+      this.addLog('🌀 キングキジムナーの暴風で ' + player.name + ' の「' + prop.name + '」が吹き飛ばされた！！', 'bad');
     } else if (roll < 0.72) {
       // サイコロ5個ぶんどり！
       var diceSum = 0;
       for (var i = 0; i < 5; i++) diceSum += 1 + Math.floor(Math.random() * 6);
       var loss = Math.round(diceSum * 2.5 * this._eco()) * 100;
       player.money -= loss;
-      desc = '台風大魔王がサイコロ5個を振った！（合計' + diceSum + '）<br><strong>' + player.name + '</strong> は台風被害で <strong class="neg">' + ns.formatMoney(loss) + '</strong> を奪われた！！';
+      desc = 'キングキジムナーがサイコロ5個を振った！（合計' + diceSum + '）<br><strong>' + player.name + '</strong> は台風被害で <strong class="neg">' + ns.formatMoney(loss) + '</strong> を奪われた！！';
       this.renderer.addFloatingText(node.x, node.y, '台風 -' + ns.formatMoney(loss), '#ff1744');
-      this.addLog('🌀 台風大魔王が ' + player.name + ' から ' + ns.formatMoney(loss) + ' を奪い去った！！', 'bad');
+      this.addLog('🌀 キングキジムナーが ' + player.name + ' から ' + ns.formatMoney(loss) + ' を奪い去った！！', 'bad');
     } else if (roll < 0.88 && player.cards.length > 0) {
       // カード吹き飛ばし
       var removeCount = Math.min(3, player.cards.length);
@@ -1790,7 +1813,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         removedNames.push(ns.CARDS[player.cards.splice(idx, 1)[0]].name);
       }
       desc = '突風で手持ちカード ' + removeCount + ' 枚（' + removedNames.join('、') + '）が海に吹き飛ばされた！！';
-      this.addLog('🌀 台風大魔王が ' + player.name + ' のカードを ' + removeCount + ' 枚吹き飛ばした！！', 'bad');
+      this.addLog('🌀 キングキジムナーが ' + player.name + ' のカードを ' + removeCount + ' 枚吹き飛ばした！！', 'bad');
     } else {
       // 最北端or伊計島へ吹き飛ばし
       var farSpots = ['hedo_misaki', 'kubura', 'hateruma', 'kdaito', 'nento'];
@@ -1798,14 +1821,14 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       player.nodeId = dest;
       this.renderer.focusNode(dest);
       desc = '巨大竜巻で <strong>' + player.name + '</strong> が【<strong>' + ns.NODE_MAP[dest].name + '</strong>】まで吹き飛ばされた！！';
-      this.addLog('🌀 台風大魔王が ' + player.name + ' を【' + ns.NODE_MAP[dest].name + '】まで吹き飛ばした！！', 'bad');
+      this.addLog('🌀 キングキジムナーが ' + player.name + ' を【' + ns.NODE_MAP[dest].name + '】まで吹き飛ばした！！', 'bad');
     }
 
-    if (player.isHuman || (this.speedMode === 'normal' && !this._comSkipping())) {
+    if (player.isHuman || (this.speedMode !== 'fast' && !this._comSkipping())) {
       await this.showEventModal({
-        badge: '🌀 台風大魔王の悪行！',
+        badge: '🌀 キングキジムナーのいたずら！',
         title: 'ガハハハ！沖縄台風パワーを見せてやる！',
-        image: 'assets/king_typhoon.jpg',
+        image: 'assets/king_kijimuna.jpg',
         body: '<p>' + desc + '</p>',
         buttonText: 'うわあああ！'
       });
@@ -1837,12 +1860,20 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     await this._triggerSeasonalEvent();
   };
 
+  // 季節のイベントは、1回のプレイで1回だけ。はじめてなら true（新しく始めると、また起きる）
+  OkinawaBusGame.prototype._once = function (key) {
+    var d = this.state.done = this.state.done || {};
+    if (d[key]) return false;
+    d[key] = 1;
+    return true;
+  };
+
   OkinawaBusGame.prototype._triggerSeasonalEvent = async function () {
     var m = this.state.month;
     var st = this.state;
 
     // 2月：プロ野球沖縄キャンプ開幕！（sports / hotel物件に大臨時収入！）
-    if (m === 2) {
+    if (m === 2 && !(st.done || {}).camp) {
       var msgs = [];
       st.players.forEach(function (p) {
         var bonus = 0;
@@ -1859,7 +1890,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           msgs.push('<strong>' + p.name + '</strong>：+' + ns.formatMoney(bonus));
         }
       });
-      if (msgs.length > 0) {
+      if (msgs.length > 0 && this._once('camp')) {
         ns.sound.plus();
         this.addLog('⚾ プロ野球沖縄キャンプ開幕！球場・ホテルオーナーに大臨時収入！', 'good');
         await this.showEventModal({
@@ -1872,7 +1903,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     // 7月：夏休みビーチリゾート大盛況！
-    if (m === 7) {
+    if (m === 7 && !(st.done || {}).summer) {
       var summerMsgs = [];
       st.players.forEach(function (p) {
         var bonus = 0;
@@ -1889,7 +1920,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           summerMsgs.push('<strong>' + p.name + '</strong>：+' + ns.formatMoney(bonus));
         }
       });
-      if (summerMsgs.length > 0) {
+      if (summerMsgs.length > 0 && this._once('summer')) {
         ns.sound.plus();
         this.addLog('🌺 夏本番！観光ラッシュでグルメ・レジャー物件に臨時収入！', 'good');
         await this.showEventModal({
@@ -1902,7 +1933,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     // 9月：台風接近イベント（50%で発生）
-    if (m === 9 && Math.random() < 0.55) {
+    if (m === 9 && Math.random() < 0.55 && this._once('typhoon')) {
       var lucky = Math.random() < 0.35;
       if (lucky) {
         ns.sound.plus();
@@ -1940,9 +1971,10 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       }
     }
 
-    if (m === 5) await this.playHarii();
-    if (m === 8) await this.playEisa();
-    if (m === 10) await this.playTsunahiki();
+    if (m === 5 && this._once('harii')) await this.playHarii();
+    if (m === 6) await this._ireiNoHi();
+    if (m === 8 && this._once('eisa')) await this.playEisa();
+    if (m === 10 && this._once('tsuna')) await this.playTsunahiki();
 
     this.updateHUD();
   };
@@ -2034,7 +2066,9 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     }
 
     // X軸ラベル
+    var step = Math.ceil((hist.length - 1) / 8), few = hist.length <= 12;      // 年数が多いときは、目もりと点をまびく
     for (var x = 0; x < hist.length; x++) {
+      if ((hist.length - 1 - x) % step) continue;
       var lx = padL + ((w - padL - padR) * x) / (hist.length - 1);
       svg += '<text x="' + lx + '" y="' + (h - 6) + '" font-size="10" fill="#455a64" text-anchor="middle">' + hist[x].label + '</text>';
     }
@@ -2047,8 +2081,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         var py = padT + (h - padT - padB) * (1 - (hist[i].values[pid] - minV) / range);
         pts.push(px.toFixed(1) + ',' + py.toFixed(1));
       }
-      svg += '<polyline fill="none" stroke="' + ch.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
-      pts.forEach(function (pt) {
+      svg += '<polyline fill="none" stroke="' + ch.color + '" stroke-width="' + (few ? 3 : 2) + '" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
+      if (few) pts.forEach(function (pt) {
         var c = pt.split(',');
         svg += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="4" fill="' + ch.color + '" stroke="#fff" stroke-width="1.5"/>';
       });
@@ -2187,7 +2221,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         '<div class="modal-badge">🚌 バス停情報（閲覧） ・ ' + stationNode.busRoute + '</div>' +
         '<h2>' + stationNode.name + '</h2>' +
         '<p class="station-trivia">' + (stationNode.trivia || '') + '</p>' +
-      '</div><div class="modal-body"><div class="prop-list">' + rows + '</div></div>' +
+      '</div><div class="modal-body"><div class="prop-list">' + rows + '</div>' + ns.areaHtml(self.state, stationNode, (self.state.players.filter(function (p) { return p.isHuman; })[0] || self.state.players[0]).id) + '</div>' +
       '<div class="modal-footer"><button class="btn-primary" id="btn-close-preview">閉じる</button></div>';
 
     this._showRawModal(html);
@@ -2233,30 +2267,34 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         '<h2>沖縄バス鉄のルール</h2>' +
       '</div><div class="modal-body help-body">' +
         '<h4>🎯 1. 目的地を目指そう！</h4>' +
-        '<p>赤いピンの「目的地」にピタリ止まると<strong>援助金</strong>！ バス停は沖縄県の全部の島と海の上に' + ns.STATIONS.length + 'か所。遠い<strong>大東諸島</strong>が目的地になると援助金3倍、伝説の<strong>ニライカナイ</strong>は4倍です。</p>' +
+        '<p>赤いピンの「目的地」にピタリ止まると<strong>援助金</strong>！ バス停は沖縄の島々と奄美、あとから開く本土と海外まで、合わせて' + ns.STATIONS.length + 'か所。遠い<strong>大東諸島</strong>が目的地になると援助金3倍、伝説の<strong>ニライカナイ</strong>は4倍です。</p>' +
         '<h4>🎲 2. 進み方</h4>' +
         '<p>サイコロ（<strong>Space / Enter</strong> でも振れます）のあと、<strong>黄色く光るマス</strong>か、画面下の<strong>行き先ボタン</strong>をクリック。矢印キーで1マスずつも進めます。地図は<strong>ドラッグ</strong>か、カーソルを<strong>画面の端</strong>に置くと動きます。</p>' +
-        '<p>マスの種類：🚌 バス停（物件が買える）／🔵 お金がもらえる／🔴 お金が減る／🟡 カードがもらえる／🟢 カード売り場／🟣 クイズ／🎣 海の上の駅／🏗️ 大事業の駅</p>' +
-        '<p>❗ <strong>びっくり駅</strong>：なにが起きるか分からない（' + ns.HAPPENINGS.length + '種類）。順位が下の社長には、巻き返しのできごとも！／⚔️ <strong>勝負駅</strong>：ライバルとサイコロ勝負。上の順位の相手に勝つと大金星！／🎫 <strong>宝くじ駅</strong>：箱を選んで、当たったら倍に挑戦！</p>' +
+        '<p>マスの種類：🚌 バス停（物件が買える）／🔵 お金がもらえる／🔴 お金が減る／🟡 カードがもらえる／🟢 カード売り場／🟠 イベント／' + ns.icon('cho', 22) + ' 島の記憶</p>' +
+        '<p>🟠 <strong>イベント駅</strong>：止まるまで、どれが起きるか分かりません。びっくりのできごと（' + ns.HAPPENINGS.length + '種類。順位が下の社長には巻き返しも！）、ライバルとのサイコロ勝負、宝くじ、クイズの4つです。</p>' +
         '<p>📢 2〜3か月ごとに<strong>月の大ニュース</strong>が起きます。💎<strong>宝船</strong>は、最初に通った社長のもの。目的地にだれも着かない月が続くと、援助金は少しずつ増えます（📈の表示）。</p>' +
         '<h4>✈️⛴️ 3. 飛行機と船</h4>' +
-        '<p>✈️の空港から飛行機、⚓の港から船に乗れます。地図の赤い線が<strong>ゆいレール</strong>（那覇空港〜てだこ浦西。実際は19駅ですが、このゲームでは主な7駅）。飛行機は速いけれど<strong>運賃</strong>がかかり、船は無料で<strong>海マスのできごと</strong>（釣り・宝箱）が楽しめます。台風が来た地域は<strong>欠航</strong>します。</p>' +
+        '<p>✈️の空港から飛行機、⚓の港から船に乗れます。赤い線が<strong>ゆいレール</strong>（那覇空港〜てだこ浦西。実際は19駅ですが、このゲームでは主な7駅）。飛行機は速いけれど<strong>運賃</strong>がかかり、空のマスの半分以上は<strong>マイナス</strong>です。🛣️ 高速道路はずっと近道ですが、入るたびに<strong>総資産の5%</strong>の通行料がかかります（つづけて走っているあいだは1回だけ）。飛行機の運賃は、空のマス1つごとにかかります。空港や港のそばの<strong>案内板</strong>が、それぞれの道の行き先です。船は無料で、釣りや宝箱の<strong>海のできごと</strong>が楽しめます。台風が来た地域は<strong>欠航</strong>します。</p>' +
+        '<p>🌏 那覇空港からは<strong>本土・アジア・世界</strong>へも飛べます。沖縄の地図では、本土のほうがわくの中。片道は遠く、目的地にもなりませんが、物件のもうけは大きく、はじめて着くと記念のおみやげがもらえます。帰りは「乗り物」ボタンから、那覇への<strong>直行便</strong>に乗れます。</p>' +
         '<h4>🚕🚝 乗り物ボタン</h4><p>サイコロの代わりに乗れます。<strong>ゆいレール</strong>は🚝の駅にいるとき、好きな駅にぴったり止まれます。<strong>タクシー</strong>は目的地の方へ4〜10マス（目的地の1つ手前まで）。どちらも運賃がかかります。夢の大事業<strong>「沖縄縦断鉄道」</strong>（北谷）を建てると、那覇〜名護の鉄道が開通！ だれでも乗れて、運賃は持ち主に入ります。</p>' +
         '<h4>🏢 4. 物件・独占・増資</h4>' +
         '<p>物件を買うと毎年3月の<strong>決算</strong>で収益が入ります。1か所を全部買うと<strong>独占で収益2倍</strong>、自分の物件に止まると<strong>★増資</strong>で育てられます。</p>' +
-        '<p>2年目からは、止まった駅にあるライバルの物件を、価値の2倍で<strong>🤝買収</strong>できます（独占中の駅はだめ）。お金がたまったら、地図の🏗️の駅で<strong>夢の大事業</strong>（全' + ns.PROJECTS.length + 'こ、早い者勝ち）を建てよう！ 賞金やできごとの金額も、みんなの収入に合わせて毎年上がります。</p>' +
-        '<h4>📦📔 5. 依頼とスタンプ</h4>' +
-        '<p>「依頼」は荷物の配達。届け先を<strong>通りすぎるだけ</strong>で完了です。バス停を通るとスタンプがたまり、10個ごと・地域を全部そろえるとごほうび！</p>' +
+        '<p>🗺️ バス停は' + ns.AREAS.length + 'の<strong>地域</strong>に分かれています。地域の全部の駅で1件ずつ買うと、その地域のもうけが<strong>1.5倍</strong>。全部買いしめる<strong>地域独占</strong>なら<strong>2倍</strong>で、駅の独占と合わせて4倍です。</p>' +
+        '<p>2年目からは、止まった駅にあるライバルの物件を、価値の2倍で<strong>🤝買収</strong>できます（独占中の駅はだめ）。お金がたまったら、地図の🟠❗が付いた大きな駅で<strong>夢の大事業</strong>（全' + ns.PROJECTS.length + 'こ、早い者勝ち）を建てよう！ 賞金やできごとの金額も、みんなの収入に合わせて毎年上がります。</p>' +
+        '<h4>📔 5. スタンプ</h4>' +
+        '<p>バス停を通るとスタンプがたまり、10個ごとにごほうび！ <strong>スタンプ帳は、次に遊ぶときにも引き継がれます。</strong>何回かかけて地域を全部そろえても、制覇ボーナスがもらえます。</p>' +
         '<h4>❗ 6. ご当地イベントと称号</h4>' +
-        '<p>地図で❗が付いた名所（' + Object.keys(ns.SPOTS).length + 'か所）にはじめて止まると、2択の出来事が起きます。確実に得をとるか、勝負に出るか！ 条件を満たすと<strong>称号</strong>がもらえて、「旅の記録帳」にずっと残ります。</p>' +
+        '<p>地図で🟠❗が付いた名所（' + Object.keys(ns.SPOTS).length + 'か所）にはじめて止まると、2択の出来事が起きます。確実に得をとるか、勝負に出るか！ 条件を満たすと<strong>称号</strong>がもらえて、「スタンプ帳」にずっと残ります。</p>' +
+        '<p>📅 <strong>島の行事</strong>もあります。12月の那覇ではNAHAマラソン、1〜3月の慶良間ではクジラ、宮古ではオトーリ。その月に、会場の近く（3マス以内）へ止まると参加できます。今月の行事は、右の「ミッション」に出ます。</p>' +
         '<h4>⚡ 7. 必殺技</h4>' +
         '<p>毎ターンたまるゲージが満タンになると、社長ごとに違う必殺技が使えます。</p>' +
-        '<h4>👹 8. キジムナー貧乏神＆台風大魔王！</h4>' +
-        '<p>目的地から一番遠い社長に憑きます。ほかの社長とすれ違ってなすりつけよう。放っておくと<strong>台風大魔王</strong>に変身！</p>' +
-        '<h4>🔥 9. ラストスパート</h4><p>最後の年の1〜3月は、<strong>全員の資産と順位がひみつ</strong>になり、援助金も大幅アップ（1月に1位なら1.5倍、2位2倍、3位2.5倍、4位3倍）。決算の前には、持ち金を賭けた<strong>台風大魔王との大勝負</strong>。最後に特別表彰のボーナスもあります。</p>' +
-        '<h4>👀 観戦モード</h4><p>タイトルの「観戦モード」で、COMどうしの勝負を実況つきで見られます。倍速、一時停止（Space）、カメラの切りかえ、優勝予想ができ、途中から「乱入」もできます。右下の小さな地図には、🌀台風・📍目的地・4人の場所・👹貧乏神・📦届け先が出ます。</p>' +
+        '<h4>👹 8. キジムナー貧乏神＆キングキジムナー！</h4>' +
+        '<p>目的地から一番遠い社長に憑きます。ほかの社長とすれ違ってなすりつけよう。放っておくと<strong>キングキジムナー</strong>に変身！</p>' +
+        '<h4>🔥 9. ラストスパート</h4><p>最後の年の1〜3月は、<strong>全員の資産と順位がひみつ</strong>になり、援助金も大幅アップ（1月に1位なら1.5倍、2位2倍、3位2.5倍、4位3倍）。決算の前には、持ち金を賭けた<strong>キングキジムナーとの大勝負</strong>。最後に特別表彰のボーナスもあります。</p>' +
+        '<h4>' + ns.icon('cho', 24) + ' 島の記憶</h4><p>グスク（城跡）と御嶽（祈りの場所）、戦後といま、沖縄戦を伝える' + ns.MEM_IDS.length + 'か所です。はじめての所には、<strong>サイコロの目があまっていても止まれます</strong>。1か所で記憶のスタンプが1つ。2つごとにカードがもらえ、3つで福州、6つでホノルル、10でサンビセンテとコロニア・オキナワへの空の便が開きます（沖縄の友好都市・姉妹都市と、ゆかりの町）。</p><h4>✈️ 本土と海外</h4><p>はじめは、沖縄と奄美だけです。本土、アジア、世界への路線は、年月がたつと順に開き、地図にも出てきます。記憶のスタンプを集めると、早く開くこともあります。</p>' +
+        '<h4>👀 観戦モード</h4><p>タイトルの「観戦モード」で、COMどうしの勝負を実況つきで見られます。倍速、一時停止（Space）、カメラの切りかえ、優勝予想ができ、途中から「乱入」もできます。</p><h4>🤖 途中でコンピュータにまかせる</h4><p>遊んでいる途中でも、上の「まかせる」を押すと、あとはコンピュータが代わりに進めます。見ているだけで大丈夫です。「自分で続ける」を押せば、いつでも元にもどれます。右下の2つの小さな地図（いま見ている地域と、沖縄県全体）には、🌀台風・📍目的地・4人の場所・👹貧乏神が出ます。</p>' +
         '<h4>⏩ 10. 待ち時間を短く</h4><p>COMの番に<strong>Space</strong>か「早送り」ボタンを押すと、自分の番まで一気に進みます。上の「速度」で「COMだけ早送り」にすれば、いつも早送りです。</p>' +
-        '<p class="sub-note">地図データ：国土地理院（標高タイル・全国最新写真）を加工して作成。場所の位置の一部：© OpenStreetMap contributors。島の形・位置・縮尺は実際どおり（混み合う所のバス停は少しずらしています）。企業・店舗名はゲーム用のもじりです。物件価格・収益・運行内容は架空で、実在の企業とは関係ありません。</p>' +
+        '<p class="sub-note">地図データ：国土地理院（標高タイル・全国最新写真）を加工して作成。本土と世界の陸地：Natural Earth。場所の位置の一部：© OpenStreetMap contributors。島の位置と縮尺は実際どおり、形は見やすいように少しなめらかにしています（混み合う所のバス停は少しずらしています。わくの中の本土・アジア・世界は縮尺がちがいます）。企業・店舗名はゲーム用のもじりです。物件価格・収益・運行内容は架空で、実在の企業とは関係ありません。</p>' +
       '</div><div class="modal-footer"><button class="btn-primary" id="btn-close-help">わかった！</button></div>';
     this._showRawModal(html);
     document.getElementById('btn-close-help').addEventListener('click', function () {

@@ -129,7 +129,7 @@
   });
 })(window.OkinawaBusTetsu);
 
-// ==================== 沖縄縦断鉄道（夢の大事業）と、右下の小さな地図 ====================
+// ==================== 沖縄縦断鉄道（夢の大事業） ====================
 (function (ns) {
   var P = ns.Game.prototype, R = ns.MapRenderer.prototype, T = ns.TETSU, PJ = 'pj_chatan', yen = ns.formatMoney;
   // 駅と駅をなめらかに結ぶ線（マスの道には入れない。乗り物ボタンでだけ乗れる）
@@ -174,7 +174,7 @@
     this.renderer.fitNodes([T[0], T[T.length - 1]]);
     ns.sound.whistle();
     await this._banner('🚆', '沖縄縦断鉄道 開通！！', '那覇BT〜' + T.slice(1, -1).map(function (id) { return ns.NODE_MAP[id].shortName; }).join('〜') + '〜名護BT');
-    this.renderer.focusNode(p.nodeId, 0.92);
+    this.renderer.focusNode(p.nodeId, ns.ZOOM);
     return ok;
   };
 
@@ -201,57 +201,22 @@
     edges0.call(this, ctx, t);
   };
 
-  // ---------- 右下の小さな地図：台風・目的地・社長・貧乏神・届け先を描く ----------
-  var LAB = [['沖縄本島', 'nago_bt', 66, 14], ['宮古', 'hirara', 8, 26], ['八重山', 'ishigaki_port', 0, 28], ['大東', 'mdaito', -4, 30], ['久米', 'kume_port', -18, -20]];
-  function txt(g, s, x, y, size, col) { g.font = '900 ' + size + 'px "Hiragino Maru Gothic ProN", sans-serif'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,30,70,.85)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
-  var mini0 = R._drawMinimap;
-  R._drawMinimap = function () {
-    var st = this.gameState;
-    this.gameState = null;                      // 点は下で描き直す
-    mini0.call(this);
-    this.gameState = st;
-    var c = this.minimap, self = this;
-    if (!c || !this.overview.naturalWidth || !st) return;
-    var g = c.getContext('2d'), k = c.width / ns.WORLD_WIDTH, W = c.width, H = c.height, t = this.animTime, cl = function (v, m) { return Math.max(14, Math.min(m - 14, v)); };
-    g.save();
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    LAB.forEach(function (l) { var n = ns.NODE_MAP[l[1]]; txt(g, l[0], cl(n.x * k + l[2], W - 14), cl(n.y * k + l[3], H), 20, '#e1f5fe'); });
-    if (st.typhoon) {
-      var z = ns.REGION_CENTER[st.typhoon.region], x = z.x * k, y = z.y * k;
-      g.fillStyle = 'rgba(213,0,0,' + (0.22 + 0.12 * Math.sin(t * 4)) + ')'; g.strokeStyle = '#ff5252'; g.lineWidth = 3; g.setLineDash([7, 5]);
-      g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); g.stroke(); g.setLineDash([]);
-      g.save(); g.translate(x, y); g.rotate(-t * 2); g.font = '40px sans-serif'; g.fillStyle = '#000'; g.fillText('🌀', 0, 2); g.restore();
-      txt(g, '欠航 あと' + st.typhoon.left + 'か月', Math.max(92, Math.min(W - 92, x)), y > H / 2 ? y - 52 : y + 52, 22, '#ffeb3b');
-    }
-    var cur = st.players[st.currentPlayerIndex], me = cur && cur.isHuman ? cur : st.players.filter(function (p) { return p.isHuman; })[0];
-    if (me && me.quest) { var qn = ns.NODE_MAP[me.quest.toId]; g.font = '22px sans-serif'; g.fillStyle = '#000'; g.fillText('📦', cl(qn.x * k, W), cl(qn.y * k - 10, H)); }
-    // 社長：同じ所にいるときは、ずらして4つとも見えるようにする
-    var pos = st.players.map(function (p) { var q = self.busVisualPos[p.id] || ns.NODE_MAP[p.nodeId]; return { p: p, x: q.x * k, y: q.y * k }; });
-    pos.forEach(function (a, i) { var near = pos.filter(function (b, j) { return j < i && Math.hypot(a.x - b.x, a.y - b.y) < 15; }).length; a.x += near * 15; });
-    pos.forEach(function (a) {
-      var on = cur && a.p.id === cur.id, r = on ? 11 : 8;
-      if (on) { g.strokeStyle = '#ffeb3b'; g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, 14 + Math.abs(Math.sin(t * 4)) * 6, 0, 7); g.stroke(); }
-      g.fillStyle = ns.CHARACTERS[a.p.id].color; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, r, 0, 7); g.fill(); g.stroke();
-      if (st.binbougami && st.binbougami.holderId === a.p.id) { g.font = '20px sans-serif'; g.fillStyle = '#000'; g.fillText(st.binbougami.isKing ? '🌪️' : '👹', a.x, a.y - 19); }
-    });
-    if (!this.hideDest) {
-      var d = ns.NODE_MAP[st.destinationId], dx = d.x * k, dy = d.y * k - Math.abs(Math.sin(t * 4)) * 6;
-      g.fillStyle = '#ff1744'; g.strokeStyle = '#fff'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx - 9, dy - 16); g.arc(dx, dy - 20, 10, Math.PI * 0.85, Math.PI * 0.15); g.closePath(); g.stroke(); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(dx, dy - 20, 4, 0, 7); g.fill();
-    }
-    g.restore();
-  };
-
   // ---------- 前の版のセーブ：なくなったマスを近くのマスに置きかえる ----------
   var ens0 = P._ensureState;
   P._ensureState = function () {
-    var st = this.state, G = ns.GONE, ok = function (id) { return !!ns.NODE_MAP[id]; }, back = 0;
-    if (!ok(st.destinationId)) st.destinationId = G[st.destinationId] || 'makishi';
+    var st = this.state, G = ns.GONE, back = 0, ok = function (id) { return !!ns.NODE_MAP[id]; };
+    // 道の途中のマス（way_A_B_1 など）は、名前に入っている近くの駅へ
+    var to = function (id) {
+      while (G[id]) id = G[id];
+      if (ok(id)) return id;
+      return ns.STATIONS.filter(function (s) { return ('_' + id + '_').indexOf('_' + s.id + '_') !== -1; }).map(function (s) { return s.id; })[0] || 'naha_bt';
+    };
+    if (!ok(st.destinationId) || ns.NODE_MAP[st.destinationId].type !== 'station') st.destinationId = 'makishi';
+    if (st.treasure && !ok(st.treasure.id)) st.treasure = null;
     st.players.forEach(function (p) {
-      if (!ok(p.nodeId)) p.nodeId = G[p.nodeId] || 'naha_bt';
-      if (p.quest && !ok(p.quest.toId)) p.quest = null;
-      if (p.stamps) Object.keys(p.stamps).forEach(function (id) { if (!ok(id)) delete p.stamps[id]; });
+      if (!ok(p.nodeId)) p.nodeId = to(p.nodeId);
+      delete p.quest;   // 依頼はなくなった
+      if (p.stamps) Object.keys(p.stamps).forEach(function (id) { if (!ok(id) || ns.NODE_MAP[id].type !== 'station') delete p.stamps[id]; });
     });
     Object.keys(st.ownership).forEach(function (k) {
       if (ns.PROPERTY_MAP[k]) return;
@@ -260,6 +225,7 @@
       delete st.ownership[k]; back++;
     });
     ens0.call(this);
-    if (back) this.showToast('🚝 那覇の駅を整理しました。なくなった駅の物件' + back + '件は、お金で払いもどしました');
+    this._syncRoutes();
+    if (back) this.showToast('🗺️ 地図が新しくなりました。なくなった駅の物件' + back + '件は、お金で払いもどしました');
   };
 })(window.OkinawaBusTetsu);
