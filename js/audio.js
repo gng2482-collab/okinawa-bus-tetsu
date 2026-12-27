@@ -14,6 +14,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
   }
 
   SoundEngine.prototype.init = function () {
+    // iPhone・iPad：消音モードでも、音楽アプリと同じように鳴らす（対応している版の iOS だけ）
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (!this.ctx) {
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
