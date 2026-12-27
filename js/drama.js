@@ -330,12 +330,12 @@
     var human = st.players.some(function (p) { return p.isHuman; });
     await this.showEventModal({ badge: '⚔️ 最終決戦', title: 'キングキジムナーとの大勝負！！', image: 'assets/king_kijimuna.jpg', body: '<p>「さいごに、オレさまと勝負するさー！」</p><p>持ち金の一部を賭けて、サイコロ勝負。<strong>勝てば賭け金が増え、負ければ失います。</strong> 見送ってもかまいません。</p><p class="sub-note">1月の時点で3位・4位だった社長は、サイコロが3個（ほかは2個）。大魔王は2個です。</p>', buttonText: 'うけて立つ！' });
     for (var i = 0; i < 4; i++) {
-      var p = st.players[order[i]], dice = i < 2 ? 3 : 2, cash = Math.max(0, p.money), rate;
+      var p = st.players[order[i]], dice = i < 2 ? 3 : 2, cash = Math.max(0, p.money), max = ns.calcTotalAssets(st, p) * 0.2, rate;   // 賭けられるのは、総資産の2割まで（長い年数で持ち金ばかりになっても、ここだけで決まらないように）
       if (cash < 1000) { this.addLog('⚔️ ' + p.name + 'は持ち金が足りず、大勝負を見送った', 'info'); continue; }
-      if (p.isHuman) rate = await this._askChoiceModal('⚔️ ' + p.name + 'の大勝負', 'サイコロは <strong>' + dice + '個</strong>（キングは2個）。合計が大きいほうが勝ち！　いまの持ち金は ' + yen(cash) + ' です。', [0.5, 0.25, 0.1].map(function (r) { return { label: (r === 0.5 ? '🔥 半分' : r === 0.25 ? '⚔️ 4分の1' : '🍀 1割') + 'を賭ける（' + yen(r100(cash * r)) + '）', value: r }; }).concat([{ label: '🙅 見送る', value: 0 }]));
+      if (p.isHuman) rate = await this._askChoiceModal('⚔️ ' + p.name + 'の大勝負', 'サイコロは <strong>' + dice + '個</strong>（キングは2個）。合計が大きいほうが勝ち！　いまの持ち金は ' + yen(cash) + ' です。', [0.5, 0.25, 0.1].filter(function (r, i, a) { return !i || cash * a[i - 1] <= max || cash * r < max; }).map(function (r) { return { label: (cash * r > max ? '🔥 上限（総資産の2割）' : r === 0.5 ? '🔥 半分' : r === 0.25 ? '⚔️ 4分の1' : '🍀 1割') + 'を賭ける（' + yen(r100(Math.min(max, cash * r))) + '）', value: r }; }).concat([{ label: '🙅 見送る', value: 0 }]));
       else rate = i < 2 ? pick([0.5, 0.5, 0.25]) : pick([0, 0.1, 0.25]);
       if (!rate) { this.addLog('🙅 ' + p.name + 'は大勝負を見送った', 'info'); continue; }
-      var v = r100(cash * rate), win = await this._versus('⚔️ 最後の大勝負！', p.name + 'が ' + yen(v) + ' を賭けた！', side(p, dice), { name: 'キングキジムナー', img: 'assets/king_kijimuna.jpg', color: '#4a148c', dice: 2 }, false);
+      var v = r100(Math.min(max, cash * rate)), win = await this._versus('⚔️ 最後の大勝負！', p.name + 'が ' + yen(v) + ' を賭けた！', side(p, dice), { name: 'キングキジムナー', img: 'assets/king_kijimuna.jpg', color: '#4a148c', dice: 2 }, false);
       p.money += win ? v : -v;
       this.addLog('⚔️ ' + p.name + 'はキングに' + (win ? '勝って ＋' : '負けて −') + yen(v) + '！', win ? 'good' : 'bad');
       this.updateHUD();

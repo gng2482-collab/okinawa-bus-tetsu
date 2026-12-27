@@ -1927,3 +1927,36 @@ body:has(.coach.on) .map-tooltip { display: none !important; }
 .years-free { display: block; margin-top: 6px; font-size: 13px; white-space: nowrap; }
 .years-free[hidden] { display: none; }
 .years-free input { width: 66px; min-height: 44px; font: 800 20px var(--font-main); text-align: center; border: 2px solid #b0bec5; border-radius: 12px; }
+
+/* しまくとぅば図鑑・駅の画面の言葉 */
+.koto-s, .town-s { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; font-size: 15px; }
+.koto-s { background: #fff8e1; border: 2px solid #ffca28; }
+.koto-s.pop { animation: kotoIn .45s cubic-bezier(.2, 1.4, .5, 1); }
+.town-s { background: #e8f5e9; color: #1b5e20; }
+.town-s .tw { color: #c4553b; letter-spacing: 1px; } .town-s .tw i { color: #cfd8dc; font-style: normal; }
+.koto-s .ks-h { color: #8d5200; font-size: 14px; } .koto-s small { color: #6d5a33; font-weight: 700; }
+.koto-s em { display: block; font-style: normal; font-weight: 900; color: #ad1457; margin-top: 5px; }
+.ks-w { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; } .ks-w strong { font-size: 25px; color: #bf360c; } .ks-w span { font-size: 18px; font-weight: 800; }
+.ks-q { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+.ks-q button { flex: 1 1 120px; min-height: 44px; font: 800 15px inherit; font-family: inherit; background: #fff; border: 2px solid #ffca28; border-radius: 10px; padding: 6px 8px; cursor: pointer; color: #263238; }
+.ks-q button.q-ok { background: #c8e6c9; border-color: #2e7d32; } .ks-q button.q-ng { background: #ffcdd2; border-color: #c62828; }
+@keyframes kotoIn { from { transform: scale(.94); opacity: 0; } }
+.book-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.book-tabs button { flex: 1; min-height: 44px; font: 800 16px inherit; font-family: inherit; border: 2px solid #b0bec5; border-radius: 12px; background: #f5f7f9; color: #455a64; cursor: pointer; }
+.book-tabs button.on { background: #0277bd; border-color: #0277bd; color: #fff; }
+.kotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px; }
+.koto { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 6px 8px; text-align: center; color: #b0bec5; }
+.koto b { display: block; font-size: 17px; } .koto span { font-size: 14px; font-weight: 700; color: #37474f; }
+.koto.on { border: 2px solid #ffca28; background: #fffdf3; } .koto.on b { color: #bf360c; }
+.kids .koto-s, .kids .town-s { font-size: 17px; line-height: 1.9; } .kids .ks-q button { font-size: 18px; line-height: 1.8; }
+
+/* 長い年数のふし目 */
+.era-now { display: flex; align-items: center; gap: 14px; background: #fff3e0; border-radius: 14px; padding: 10px 14px; } .era-now i { font-size: 44px; font-style: normal; }
+.era-now p { margin: 0; font-size: 17px; } .era-now strong { font-size: 20px; color: #bf360c; } .era-now small { display: block; color: #6d5a33; }
+.era-town { display: flex; flex-wrap: wrap; gap: 7px; } .era-town span { background: #e8f5e9; border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 15px; } .era-town b { color: #c4553b; margin-left: 6px; }
+.era-gift > div { display: flex; align-items: center; gap: 9px; padding: 3px 0; font-size: 16px; } .era-gift img, .era-log img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; } .era-gift strong { margin-left: auto; color: #1b5e20; }
+.era-gen { display: flex; align-items: center; gap: 14px; } .era-gen img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.era-log > div { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid #eceff1; font-size: 15px; } .era-log span { flex: 1; font-weight: 800; } .era-log em { display: flex; align-items: center; gap: 5px; font-style: normal; font-size: 12px; color: #607d8b; }
+.tag-gen { font-size: 11px; font-weight: 800; background: #ffe0b2; color: #bf360c; border-radius: 6px; padding: 1px 6px; margin-left: 5px; }
+.setup-note { font-size: 13px; color: #546e7a; margin: 6px 0 0; }
+@media (max-width: 600px) { .kotos { grid-template-columns: 1fr 1fr; } .koto b { font-size: 15.5px; } .book-tabs button { padding: 4px; font-size: 15px; } .kids .kotos { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } }

@@ -116,7 +116,8 @@
   // ボタンが押されて番が進んだら、出しっぱなしの案内を消す
   var roll0 = P.rollAndMove, refresh0 = P._refreshMoveGuides, begin0 = P._beginTurn, arrive0 = P._arriveAtNode, over0 = P._handOver, enter0 = P._enterGameScreen;
   function soft() { if (cur && !cur.wait) hide(); }
-  P.rollAndMove = function () { if (this._tutWait) return; soft(); return roll0.apply(this, arguments); };
+  P.rollAndMove = function () { if (this._tutWait && this.phase === 'command') return;   // カードを使ったあとの動きは止めない
+    soft(); return roll0.apply(this, arguments); };
   P._refreshMoveGuides = function () {
     refresh0.apply(this, arguments);
     var st = this.state;

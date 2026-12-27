@@ -106,7 +106,7 @@
       st.players.forEach(function (q) {
         if (q.id === p.id) return;
         if (q.guard > 0) { self.addLog('🛡️ ' + q.name + 'は波をはね返した！', 'good'); return; }
-        var v = round100(Math.max(300 * self._eco(), q.money * 0.08));
+        var v = round100(Math.max(300 * self._eco(), Math.min(3000 * self._eco(), q.money * 0.08)));
         q.money -= v;
         sum += v;
       });
