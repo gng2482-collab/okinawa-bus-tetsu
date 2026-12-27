@@ -86,16 +86,32 @@
     return ns.fillLine(mem[k] = pick(c.length ? c : l), st, p, target);
   };
   P._dialog = function (img, name, color, text) {
-    var box = document.getElementById('talk-box');
-    if (!box || this._comSkipping()) return;
+    if (!document.getElementById('talk-box') || this._comSkipping()) return;
+    var q = this._tq || (this._tq = []);
+    q.push({ img: img, name: name, color: color, text: text });
+    if (q.length > 3) q.shift();
+    if (!this._tOn) this._talkNext();
+  };
+  // 1つずつ、読める長さだけ出す。待っている人が多いときは少し短くする
+  P._talkNext = function () {
+    var self = this, m = (this._tq || []).shift(), box = document.getElementById('talk-box');
+    box.innerHTML = '';
+    this._tOn = !!m;
+    if (!m) return;
     var d = document.createElement('div');
     d.className = 'talk';
-    d.style.setProperty('--c', color);
-    d.innerHTML = '<img src="' + img + '" alt=""><div><b>' + name + '</b><p>' + text + '</p></div>';
+    d.style.setProperty('--c', m.color);
+    d.innerHTML = '<img src="' + m.img + '" alt=""><div><b>' + m.name + '</b><p>' + m.text + '</p></div>';
     box.appendChild(d);
-    while (box.children.length > 3) box.firstChild.remove();
-    ns.sound.blip(name.length);
-    setTimeout(function () { d.classList.add('bye'); setTimeout(function () { d.remove(); }, 350); }, 2600 + text.length * 70);
+    ns.sound.blip(m.name.length);
+    var go = function () { clearTimeout(self._tT); d.onclick = null; self._talkNext(); };
+    d.onclick = go;   // さわると次へ
+    this._tT = setTimeout(go, (1300 + m.text.length * 85) * (this._tq.length ? 0.8 : 1) * (this.speedMode === 'fast' ? 0.65 : 1));
+  };
+  // 会話が残っていたら、読み終わるまで番を進めない（長くても5秒）
+  P._talkDone = async function () {
+    if (this._comSkipping()) { this._tq = []; if (this._tOn) { clearTimeout(this._tT); this._talkNext(); } return; }
+    for (var i = 0; i < 40 && this._tOn; i++) await this._wait(125);
   };
   P._say = function (p, text) { this._dialog(ns.CHARACTERS[p.id].avatar, p.name, ns.CHARACTERS[p.id].color, text); };
 
@@ -103,7 +119,7 @@
   P._talk = function (player, key, chance, target) {
     if (chance !== undefined && chance !== null && Math.random() > chance) return;
     var t = ns.lineOf(player, key, this.state, target);
-    if (t) this.renderer.say(player.id, t, 2200 + t.length * 60);
+    if (t) this.renderer.say(player.id, t, 2600 + t.length * 90);
   };
   // ほかの社長の反応（顔つきの会話まど）。n人までしゃべる
   P._react = function (key, except, n, target) {
@@ -128,6 +144,7 @@
     if (p.money < 0) return 'poor';
     if (d <= 6 && r < 0.65) return 'near';
     if (d >= 16 && r < 0.4) return 'far';
+    if (this._secret()) return r < 0.5 ? 'near' : 'turn';
     if (rank === 0 && st.year * 12 + st.month > 17 && r < 0.3) return 'top';
     if (rank === 3 && r < 0.4) return 'last';
     if (season && r > 0.86) return season;

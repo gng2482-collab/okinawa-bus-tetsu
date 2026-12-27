@@ -69,13 +69,13 @@
     for (var k = i; k !== j;) { k += j > i ? 1 : -1; path.push(R[k]); }
     return this._ride(p, 'rail', path, this._railFare(path.length));
   };
-  P._rideTaxi = function (p) { return this._ride(p, 'taxi', this._taxiPath(p, 3 + Math.floor(Math.random() * 6)), this._taxiFare()); };
+  P._rideTaxi = function (p) { return this._ride(p, 'taxi', this._taxiPath(p, 4 + Math.floor(Math.random() * 7)), this._taxiFare()); };
 
   // 「乗り物」ボタン
   P._openRide = async function () {
     var p = this.state.players[this.state.currentPlayerIndex], dest = this.state.destinationId, stops = this._railStops(p), list = [], self = this;
-    var tx = this._taxiPath(p, 8).length, fare = this._taxiFare();
-    if (tx && p.money >= fare) list.push({ label: '🚕 タクシーをよぶ（目的地の方へ' + (tx < 3 ? '最大' + tx : '3〜' + tx) + 'マス・' + yen(fare) + '）', value: 'taxi' });
+    var tx = this._taxiPath(p, 10).length, fare = this._taxiFare();
+    if (tx && p.money >= fare) list.push({ label: '🚕 タクシーをよぶ（目的地の方へ' + (tx < 5 ? '最大' + tx : '4〜' + tx) + 'マス・' + yen(fare) + '）', value: 'taxi' });
     var ts = this._tetsuStops(p);
     ts.sort(function (a, b) { return ns.getDistance(a.id, dest) - ns.getDistance(b.id, dest); }).forEach(function (x) {
       list.push({ label: '🚆 縦断鉄道で ' + ns.NODE_MAP[x.id].shortName + '（' + (x.fare ? yen(x.fare) : '無料') + '・目的地まで' + ns.getDistance(x.id, dest) + 'マス）' + (x.id === dest ? ' 🎯' : ''), value: 't:' + x.id });
@@ -99,8 +99,8 @@
     var stop = this._railStops(p).filter(function (x) { return x.id === dest; })[0];
     if (stop && Math.random() < lv) return this._rideRail(p, dest);
     var tb = this._tetsuStops(p).sort(function (a, b) { return ns.getDistance(a.id, dest) - ns.getDistance(b.id, dest); })[0];
-    if (tb && d - ns.getDistance(tb.id, dest) >= 4 && Math.random() < lv) return this._rideTetsu(p, tb.id);
-    if (d >= 9 && p.money > this._taxiFare() * 6 && Math.random() < 0.2 * lv && this._taxiPath(p, 8).length >= 6) return this._rideTaxi(p);
+    if (tb && d - ns.getDistance(tb.id, dest) >= 7 && Math.random() < lv) return this._rideTetsu(p, tb.id);
+    if (d >= 12 && p.money > this._taxiFare() * 6 && Math.random() < 0.2 * lv && this._taxiPath(p, 10).length >= 8) return this._rideTaxi(p);
     return run0.call(this, p);
   };
 

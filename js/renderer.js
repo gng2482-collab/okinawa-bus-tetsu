@@ -421,8 +421,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     // フローティングテキスト更新
     for (var j = this.floatingTexts.length - 1; j >= 0; j--) {
       var ft = this.floatingTexts[j];
-      ft.y -= 0.9;
-      ft.life -= 0.014;
+      ft.y -= 0.55 * this.markScale();
+      ft.life -= 0.0085;
       if (ft.life <= 0) this.floatingTexts.splice(j, 1);
     }
 
@@ -683,7 +683,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     if (!ty || this.zoom < 0.12) return;
     var c = ns.REGION_CENTER[ty.region];
     if (Math.hypot(this.camX - c.x, this.camY - c.y) > 3000 + w / 2 / this.zoom) return;
-    this._pill(ctx, '🌀 ' + ty.region + '：船・飛行機は欠航中', w / 2, 150, 14, '#b71c1c');
+    this._pill(ctx, '🌀 ' + ty.region + '：船・飛行機は欠航中', w / 2, 158, 17, '#b71c1c');
   };
 
   // 目的地が画面の外にあるとき、そちらの方向と実際の距離を矢印で知らせる
@@ -696,12 +696,12 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var km = from ? Math.round(Math.hypot(n.x - from.x, n.y - from.y) / 44) : 0;
     var text = '🎯 ' + n.shortName + (km ? '　約' + km + 'km' : '');
     ctx.save();
-    ctx.font = 'bold 14px "Hiragino Maru Gothic ProN", sans-serif';
+    ctx.font = 'bold 17px "Hiragino Maru Gothic ProN", sans-serif';
     // 右上のボタンの左どなりに固定（駅や案内の枠と重ならない場所）
     var half = (ctx.measureText(text).width + 20) / 2, a = Math.atan2(dy, dx);
-    var x = w - 100 - 34 - half, y = 42;
-    if (matchMedia('(max-width: 1000px), (max-height: 520px)').matches) { x = w - 92 - half; y = 94; } // スマホ：番の表示の下
-    var pw = this._pill(ctx, text, x, y, 14, '#d50000');
+    var x = w / 2, y = 116;   // 真ん中の上、番の表示のすぐ下
+    if (matchMedia('(max-width: 1000px), (max-height: 520px)').matches) y = 108;
+    var pw = this._pill(ctx, text, x, y, 17, '#d50000');
     // 札のふちから外へ三角の矢じり
     var hw = pw / 2 + 5, hh = 18, q = Math.min(hw / Math.max(0.001, Math.abs(Math.cos(a))), hh / Math.max(0.001, Math.abs(Math.sin(a))));
     q += 2 + Math.sin(t * 5) * 2;
@@ -967,8 +967,10 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     var reachSet = {};
     this.reachableNodeIds.forEach(function (id) { reachSet[id] = true; });
 
-    for (var i = 0; i < ns.NODES.length; i++) {
-      var n = ns.NODES[i];
+    // 駅の名前が、となりのマスに隠れないよう、駅をあとから描く
+    var order = this._drawOrder || (this._drawOrder = ns.NODES.slice().sort(function (a, b) { return (a.type === 'station') - (b.type === 'station'); }));
+    for (var i = 0; i < order.length; i++) {
+      var n = order[i];
       if (n.x < V.x0 || n.x > V.x1 || n.y < V.y0 || n.y > V.y1) continue;
       var isNext = !!nextSet[n.id];
       var lit = isNext || reachSet[n.id];
@@ -1124,6 +1126,17 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       fill = '#5c9ded';
       symbol = '☁';
       border = '#fff59d';
+    } else if (n.type === 'happen') {
+      fill = '#ffffff';
+      border = '#ff6d00';
+      symbol = '❗';
+    } else if (n.type === 'duel') {
+      fill = '#37474f';
+      symbol = '⚔';
+      border = '#ffca28';
+    } else if (n.type === 'luck') {
+      fill = '#ec407a';
+      symbol = '宝';
     } else if (n.type === 'nice') {
       var hue = (t * 140) % 360;
       fill = 'hsl(' + hue + ', 88%, 55%)';
@@ -1151,7 +1164,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ctx.fillText(symbol, n.x, n.y + 0.5);
 
     // カード売り場・高速IC・ナイスカード駅は小さいラベル表示
-    if (this.zoom >= 0.42 && (n.type === 'shop' || n.type === 'nice' || n.isHighway)) {
+    if (this.zoom >= 0.42 && ((n.type === 'shop' || n.type === 'nice') && !n.isWay || n.isHighway)) {
       ctx.font = 'bold 10.5px "Hiragino Maru Gothic ProN", sans-serif';
       ctx.textBaseline = 'top';
       ctx.lineWidth = 3.2;
@@ -1414,16 +1427,23 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ctx.fillStyle = ch.darkColor; ctx.beginPath(); ctx.moveTo(6, 6); ctx.lineTo(-10, 6); ctx.lineTo(-20, 20); ctx.lineTo(-12, 20); ctx.closePath(); ctx.fill();
   };
 
+  // 吹き出し。1行13文字くらいで折り返す
   MapRenderer.prototype._drawBubble = function (ctx, text, x, y) {
+    var F = 21, LH = 28, N = 13, lines = [], cut = Math.ceil(text.length / Math.ceil(text.length / N));
+    for (var i = 0; i < text.length;) {
+      var e = Math.min(text.length, i + cut);
+      while (e < text.length && /[、。！？!?…ー〜♪」）ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(text[e])) e++;   // 行の頭に来ると読みにくい文字
+      lines.push(text.slice(i, e).trim()); i = e;
+    }
     ctx.save();
-    ctx.font = 'bold 13px "Hiragino Maru Gothic ProN", sans-serif';
-    var w = ctx.measureText(text).width + 22;
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#37474f'; ctx.lineWidth = 2;
-    this._roundRect(ctx, x - w / 2, y - 28, w, 27, 11); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 6, y - 2); ctx.lineTo(x, y + 8); ctx.lineTo(x + 6, y - 2); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x - 6, y - 1); ctx.lineTo(x, y + 8); ctx.lineTo(x + 6, y - 1); ctx.stroke();
-    ctx.fillStyle = '#212121'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y - 14);
+    ctx.font = '900 ' + F + 'px "Hiragino Maru Gothic ProN", sans-serif';
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 34, h = lines.length * LH + 16, top = y - h;
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
+    this._roundRect(ctx, x - w / 2, top, w, h, 16); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 10, y - 2); ctx.lineTo(x, y + 12); ctx.lineTo(x + 10, y - 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x, y + 12); ctx.lineTo(x + 10, y); ctx.stroke();
+    ctx.fillStyle = '#1a237e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach(function (l, i) { ctx.fillText(l, x, top + 9 + LH * (i + 0.5)); });
     ctx.restore();
   };
 
@@ -1489,9 +1509,11 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       var ft = this.floatingTexts[j];
       ctx.save();
       ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-      ctx.font = 'bold 20px "Hiragino Maru Gothic ProN", sans-serif';
+      var fk = this.markScale();   // どれだけ引いた地図でも同じ大きさに見せる
+      ctx.font = '900 ' + 30 * fk + 'px "Hiragino Maru Gothic ProN", sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 8 * fk;
       ctx.strokeStyle = 'rgba(0,0,0,0.85)';
       ctx.strokeText(ft.text, ft.x, ft.y);
       ctx.fillStyle = ft.color;

@@ -1645,3 +1645,87 @@ body:has(.roul) :is(.map-controls, .turn-banner, .talk-box, .map-legend, .minima
 .w-pick b { display: block; font-size: 13px; } .w-pick small { font-size: 11px; color: #64748b; }
 @media (min-width: 1701px) { .minimap { width: 360px; height: 148px; } .watch-bar { right: 384px; } }
 @media (max-height: 760px) and (max-width: 1360px) { .watch-bar { right: 194px; } .w-row { gap: 4px; } .w-row button { padding: 4px 8px; font-size: 11.5px; } .w-cast { font-size: 14px; } }
+
+/* ==================== 読みやすさ：大きな文字を、画面の真ん中に（2026-12-27） ==================== */
+/* 番の表示は、上の真ん中 */
+.turn-banner { left: 0; right: 0; top: 10px; margin: 0 auto; width: max-content; max-width: calc(100% - 330px); padding: 6px 22px 6px 8px; border-width: 4px; }
+.turn-avatar { width: 50px; height: 50px; flex-shrink: 0; }
+.turn-title { font-size: 21px; }
+.turn-sub { font-size: 14.5px; color: #334155; }
+.turn-quote { display: none; }            /* セリフはバスの上の吹き出しに出す */
+/* 会話は、下の真ん中に1人ずつ大きく */
+.talk-box, .talk-box:empty { left: 0; right: 0; top: auto; bottom: 172px; margin: 0 auto; width: min(660px, calc(100% - 40px)); z-index: 18; }
+.talk { gap: 18px; padding: 12px 24px 12px 12px; border-width: 5px; border-radius: 26px; pointer-events: auto; cursor: pointer; animation: talkUp 0.28s cubic-bezier(0.3, 1.5, 0.6, 1); }
+@keyframes talkUp { from { opacity: 0; transform: translateY(40px) scale(0.9); } }
+.talk img { width: 88px; height: 88px; border-width: 4px; }
+.talk b { font-size: 17px; }
+.talk p { font-size: 25px; line-height: 1.4; }
+.toast-msg { left: 0; right: 0; top: 150px; bottom: auto; margin: 0 auto; width: max-content; max-width: min(760px, 92vw); font-size: 21px; line-height: 1.45; padding: 14px 30px; border-radius: 22px; border: 3px solid #ffca28; text-align: center; }
+.com-recap { left: 0; right: 0; top: 104px; margin: 0 auto; width: max-content; max-width: calc(100% - 40px); font-size: 18px; padding: 14px 24px; border-radius: 20px; transform: translateY(-16px); }
+.com-recap b { font-size: 16px; }
+.guide-tip { font-size: 16.5px; }
+.guide-tip b { font-size: 14px; }
+/* お知らせの窓 */
+.modal-box { width: min(700px, 100%); }
+.modal-badge { font-size: 15px; }
+.modal-header h2 { font-size: 27px; line-height: 1.3; }
+.modal-body { font-size: 18px; line-height: 1.7; }
+.modal-body .sub-note { font-size: 15px; }
+.choice-btn { font-size: 18px; }
+.choice-btn small { font-size: 15px; }
+.event-list { font-size: 18px; line-height: 1.8; }
+.quest-talk { font-size: 21px; line-height: 1.6; }
+.modal-footer .btn-primary { font-size: 19px; }
+.station-trivia { font-size: 15px; }
+.help-body { font-size: 16px; }
+.fish-big { text-align: center; }
+/* 演出の中の文字 */
+.s-t { font-size: 21px; } .s-r { font-size: 18px; } .s-n { font-size: 50px; } .s-q { font-size: 20px; }
+.slot img { width: 104px; height: 104px; }
+.rb-sub { font-size: 21px; }
+.mcard { width: 270px; margin-left: -135px; animation-duration: 2.9s; } .mcard span { font-size: 18px; } .mcard em { font-size: 23px; }
+.m-band small { font-size: 24px; } .m-band p { font-size: 21px; }
+.g-quote { font-size: 24px; } .g-oth, .r-talk > div { font-size: 17.5px; } .b-lines span { font-size: 20px; }
+.log-item { font-size: 14px; line-height: 1.5; }
+.pc-name { font-size: 15px; }
+.w-cast { font-size: 21px; } .w-cast b { font-size: 15px; }
+
+/* ==================== 逆転とハラハラ（drama.js） ==================== */
+.scene-res { text-align: center; font-size: 26px; font-weight: 900; line-height: 1.45; margin-top: 8px; }
+.scene-res.up { color: #0277bd; } .scene-res.dn { color: #d50000; }
+.scene { position: fixed; left: 0; right: 0; top: 20%; margin: 0 auto; z-index: 63; width: min(620px, 94vw); padding: 18px 26px 22px; border-radius: 28px; border: 7px solid #ffca28; background: #fffdf5; color: var(--ink); text-align: center; box-shadow: 0 20px 50px rgba(0, 20, 60, 0.5); pointer-events: none; animation: sceneIn 0.32s cubic-bezier(0.3, 1.5, 0.6, 1); }
+.scene.badd { border-color: #e53935; }
+.scene.out { opacity: 0; transition: opacity 0.25s; }
+@keyframes sceneIn { from { opacity: 0; transform: scale(0.6); } }
+.sc-top { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 21px; }
+.sc-top img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; }
+.sc-top i { font-style: normal; font-size: 56px; }
+.scene h3 { font-size: 31px; font-weight: 900; line-height: 1.3; margin: 6px 0; }
+.scene p { font-size: 19px; font-weight: 700; }
+.scene strong { display: block; margin-top: 8px; font-size: 27px; line-height: 1.4; color: #0277bd; }
+.scene.badd strong { color: #d50000; }
+.lucky { display: flex; justify-content: center; gap: 16px; margin: 14px 0; }
+.lucky button { width: 130px; height: 130px; font-size: 76px; line-height: 1; border-radius: 26px; border: 5px solid #ffca28; background: #fff8e1; cursor: pointer; }
+.lucky button:hover { transform: translateY(-6px); }
+.lucky .on { background: #ffeb3b; border-color: #d50000; transform: scale(1.1); } .lucky .off { opacity: 0.45; }
+.spurt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.spurt div { text-align: center; border: 4px solid var(--c); border-radius: 18px; padding: 8px 4px; font-size: 14px; }
+.spurt img { display: block; margin: 0 auto; width: 62px; height: 62px; border-radius: 50%; object-fit: cover; }
+.spurt i { font-style: normal; font-size: 26px; color: #d50000; }
+.versus { background: radial-gradient(circle, #5e35b1, #1a0a3c); }
+.v-head { font-size: clamp(30px, 5vw, 58px); font-weight: 900; margin-top: 5vh; text-shadow: 0 5px 0 rgba(0, 0, 0, 0.4); }
+.v-stake { font-size: clamp(18px, 2.4vw, 28px); font-weight: 900; color: #ffeb3b; }
+.v-row { display: flex; align-items: center; justify-content: center; gap: 3vw; margin-top: 3vh; }
+.v-side { width: min(38vw, 380px); padding: 16px 8px; border-radius: 28px; border: 6px solid var(--c); background: rgba(255, 255, 255, 0.12); transition: 0.3s; }
+.v-side > img { width: clamp(84px, 13vw, 150px); height: clamp(84px, 13vw, 150px); border-radius: 50%; border: 5px solid #fff; }
+.v-side > b { display: block; font-size: clamp(16px, 2.2vw, 25px); }
+.v-dice { min-height: 100px; display: flex; justify-content: center; align-items: center; gap: 26px; transform: scale(0.82); }
+.v-side em { display: block; min-height: 1.1em; font: 900 clamp(38px, 6vw, 62px)/1.1 var(--font-main); color: #ffeb3b; }
+.v-side.win { transform: scale(1.07); box-shadow: 0 0 50px #ffeb3b; background: rgba(255, 235, 59, 0.28); } .v-side.lose { opacity: 0.45; }
+.v-vs { font-size: clamp(26px, 5vw, 60px); font-weight: 900; font-style: italic; color: #ff5252; }
+.v-res { min-height: 1.4em; margin-top: 2vh; font-size: clamp(24px, 4vw, 46px); font-weight: 900; }
+.reach { position: fixed; left: 0; right: 0; top: 25%; z-index: 59; pointer-events: none; animation: bandFade 1.9s both; }
+.reach div { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px; color: #fff; font-size: clamp(22px, 3.6vw, 42px); font-weight: 900; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); background: linear-gradient(90deg, transparent, #d50000 18% 82%, transparent); }
+.reach.top { animation-duration: 2.3s; } .reach.top div { background: linear-gradient(90deg, transparent, var(--c) 18% 82%, transparent); }
+.reach img { width: 74px; height: 74px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; }
+@media (max-height: 760px) { .talk-box, .talk-box:empty { bottom: 120px; } .talk { padding: 7px 20px 7px 8px; } .talk img { width: 68px; height: 68px; } .talk p { font-size: 22px; } }

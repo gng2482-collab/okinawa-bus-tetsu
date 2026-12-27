@@ -107,7 +107,8 @@
     st.players.forEach(function (p) { if (p.id !== player.id) p.goalStreak = 0; });
     player.goalCount++;
     player.goalStreak++;
-    var baseBonus = this._getGoalBonus(node.id);
+    var carry = st.carry || 0, baseBonus = this._getGoalBonus(node.id, player), spurt = this._spurtMul(player);
+    st.carry = 0;
     var streakBonus = player.goalStreak >= 2 ? Math.round((player.goalStreak - 1) * 15 * this._eco()) * 100 : 0, total = baseBonus + streakBonus;
     this.renderer.addConfetti(node.x, node.y, 70);
     this.renderer.focusNode(node.id, 1.1);
@@ -138,7 +139,8 @@
     this.updateHUD();
     var ex = [];
     if (far) ex.push('🌺 はるかな目的地！ 援助金' + (node.id === 'sea_nirai' ? 4 : 3) + '倍');
-    if (this.isLastSpurt()) ex.push('🔥 ラストスパート 2倍！');
+    if (this.isLastSpurt()) ex.push('🔥 ラストスパート ' + spurt + '倍！');
+    if (carry >= 0.05) ex.push('📈 つみたて ＋' + Math.round(carry * 100) + '%');
     if (streakBonus) ex.push('🔥 ' + player.goalStreak + '回連続！ +' + yen(streakBonus) + ' 込み');
     if (ex.length) d.querySelector('.g-extra').innerHTML = ex.map(function (x) { return '<span>' + x + '</span>'; }).join('');
     var others = st.players.filter(function (q) { return q.id !== player.id; }), box = d.querySelector('.g-others');
@@ -299,7 +301,7 @@
     d.querySelector('.s-q').textContent = '「' + ns.lineOf(p, good ? 'plus' : 'minus', this.state) + '」';
     if (good) ns.sound.plus(); else ns.sound.minus();
     for (var k = 0; k < 14; k++) { var c = document.createElement('i'); c.textContent = good ? '¥' : '💸'; if (good) c.className = 'coin'; c.style.cssText = 'left:' + (8 + Math.random() * 84) + '%;animation-delay:' + Math.random() * 0.35 + 's'; d.appendChild(c); }
-    await this._beat(950 * slow + 150);
+    await this._beat(1500 * slow + 300);
     d.classList.add('out');
     setTimeout(function () { d.remove(); }, 250);
   };
@@ -309,7 +311,7 @@
     var line = ns.lineOf(p, this._turnLine(p), this.state), q = document.getElementById('turn-quote'), ch = ns.CHARACTERS[p.id];
     q.textContent = '「' + line + '」';
     if (this._comSkipping()) return;
-    this.renderer.say(p.id, line, 2200 + line.length * 60);
+    this.renderer.say(p.id, line, 2600 + line.length * 90);
     var b = document.getElementById('turn-banner');
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     if (!p.isHuman) return;
@@ -324,7 +326,7 @@
     if (!st.players.some(function (p) { return p.isHuman; })) return;
     var d = el('mcard' + (y ? ' newyear' : ''), (y ? '<em>' + st.year + '年目 スタート！</em>' : '') + '<b>' + st.month + '<small>月</small></b><span>' + m.icon + ' ' + m.note + '</span>');
     d.style.setProperty('--c', m.theme);
-    setTimeout(function () { d.remove(); }, 2100);
+    setTimeout(function () { d.remove(); }, 2900);
   };
 
   // ---------- 独占・買い物・大きな知らせ ----------

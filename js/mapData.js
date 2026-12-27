@@ -1307,6 +1307,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     ids.push(l[1]);
     for (var m = 0; m <= n; m++) addEdge(ids[m], ids[m + 1], 'air', pts.slice(12 * m, 12 * m + 13), l[2]);
   });
+  ns.addSquares(addEdge);   // 道の途中のマス（squares.js）
   // 緯度・経度 → 地図の座標
   ns.ll = function (la, lo) { var P = G.proj; return { x: (lo - P[0]) * P[2], y: (P[1] - la) * P[3] }; };
   ns.getEdge = function (a, b) {
@@ -1512,6 +1513,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
     yonehara: ['tokkyu', 'yanbaru_exp', 'sky_ticket', 'ferry_pass', 'airport_shuttle', 'typhoon_call'],
     p_yanbaru_cross: ['tokkyu', 'yanbaru_exp', 'freepass', 'airport_shuttle', 'uchina_discount', 'dubbing']
   };
+
+  Object.keys(ns.SHOP_EXTRA).forEach(function (id) { ns.SHOP_INVENTORY[id] = ns.SHOP_EXTRA[id]; });
 
   // 通常カード駅・ナイスカード駅の抽選プール
   ns.CARD_POOL_NORMAL = [

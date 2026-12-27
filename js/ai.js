@@ -154,8 +154,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         }
       }
 
-      // 3. 目的地がかなり遠い（8マス以上）なら「空港シャトルカード」
-      if (dist >= 8) {
+      // 3. 目的地がかなり遠い（13マス以上）なら「空港シャトルカード」
+      if (dist >= 13) {
         var shuttleIdx = player.cards.indexOf('airport_shuttle');
         if (shuttleIdx !== -1) {
           return { cardIndex: shuttleIdx, cardId: 'airport_shuttle' };
@@ -168,7 +168,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         var wIdx = player.cards.indexOf(wi[w]);
         if (wIdx === -1) continue;
         var spot = ns.nearestHub(destId, ns.CARDS[wi[w]].place);
-        if (ns.getDistance(spot, destId) <= dist - 5) return { cardIndex: wIdx, cardId: wi[w], targetNodeId: spot };
+        if (ns.getDistance(spot, destId) <= dist - 8) return { cardIndex: wIdx, cardId: wi[w], targetNodeId: spot };
       }
       var tyIdx = player.cards.indexOf('typhoon_call');
       if (tyIdx !== -1 && !state.typhoon) {
@@ -188,8 +188,8 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
         }
       }
 
-      // 5. 目的地がとても遠い（11マス以上）なら「ぶっ飛びバスカード」
-      if (dist >= 11) {
+      // 5. 目的地がとても遠い（20マス以上）なら「ぶっ飛びバスカード」
+      if (dist >= 20) {
         var btIdx = player.cards.indexOf('buttobi');
         if (btIdx !== -1) {
           return { cardIndex: btIdx, cardId: 'buttobi' };
@@ -348,9 +348,15 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
           score += (player.money >= 5000 && player.cards.length < 6) ? 160 : 10;
         } else if (node.type === 'minus') {
           score -= 260;
+        } else if (node.type === 'happen' || node.type === 'luck') {
+          score += 230;
+        } else if (node.type === 'duel') {
+          score += 190;
         } else if (node.type === 'quiz' || node.type === 'sea' || node.type === 'sky') {
           score += 120;
         }
+        if (state.treasure && path.indexOf(state.treasure.id) !== -1) score += 1500;
+        else if (state.treasure) score -= ns.getDistance(tid, state.treasure.id) <= 6 ? ns.getDistance(tid, state.treasure.id) * 60 - 360 : 0;
         // 依頼の届け先を通るなら寄り道する。飛行機代も気にする
         if (player.quest && path.indexOf(player.quest.toId) !== -1) score += 520;
         if (player.money < 1500) score -= ns.pathFare([player.nodeId].concat(path)) * 0.3;
@@ -393,7 +399,7 @@ window.OkinawaBusTetsu = window.OkinawaBusTetsu || {};
       });
 
       // 強さで買い物の思い切りが変わる：よわい=1件まで、ふつう=1〜2件、つよい=買えるだけ
-      var limit = { easy: 1, normal: Math.random() < 0.75 ? 1 : 2 }[state.difficulty] || 99;
+      var limit = { easy: 1, normal: Math.random() < 0.4 ? 1 : 2 }[state.difficulty] || 99;
       var bought = [];
       for (var i = 0; i < unowned.length && bought.length < limit; i++) {
         var cost = Math.floor(unowned[i].price * disc);

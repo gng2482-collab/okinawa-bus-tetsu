@@ -16,9 +16,9 @@
   // ---------- 必殺技 ----------
   ns.SKILLS = [
     { name: '魔よけの咆哮', icon: '🦁', desc: '貧乏神を一番の金持ちへ吹き飛ばし、3ターンのあいだ妨害と貧乏神を寄せつけない！ 魔よけのお礼金ももらえる。このあとサイコロも振れる。' },
-    { name: '韋駄天ダッシュ', icon: '💨', desc: '1〜8マスの好きな数だけ進める！ 走ったマスの数だけ、速達のごほうびももらえる。' },
-    { name: '黒潮ビッグウェーブ', icon: '🌊', desc: 'ライバル全員から持ち金の5%をさらう！ このあとサイコロも振れる。' },
-    { name: '竜宮の使い', icon: '🐢', desc: '目的地にいちばん近い港か空港までひとっ泳ぎ！ このあとサイコロも振れる。' }
+    { name: '韋駄天ダッシュ', icon: '💨', desc: '1〜10マスの好きな数だけ進める！ 走ったマスの数だけ、速達のごほうびももらえる。' },
+    { name: '黒潮ビッグウェーブ', icon: '🌊', desc: 'ライバル全員から持ち金の8%をさらう！ このあとサイコロも振れる。' },
+    { name: '竜宮の使い', icon: '🐢', desc: '目的地の方へ12マス、海も陸もひとっ泳ぎ！ このあとサイコロも振れる。' }
   ];
   var GAUGE = 6;
 
@@ -74,9 +74,9 @@
     if (p.gauge < GAUGE) { this.showToast('⚡ 必殺技ゲージがまだたまっていません（' + p.gauge + '/' + GAUGE + '）'); return false; }
     var sk = ns.SKILLS[p.id], st = this.state, self = this;
     if (p.isHuman) {
-      if (p.id === 3 && this._turtleHub() === null) { this.showToast('台風で海が荒れていて使えません！'); return false; }
+      if (p.id === 3 && this._turtleHub(p) === p.nodeId) { this.showToast('ここからは、これ以上近づけません！'); return false; }
       var ok = await this._askChoiceModal(sk.icon + ' 必殺技「' + sk.name + '」', sk.desc, p.id === 1
-        ? [1, 2, 3, 4, 5, 6, 7, 8].map(function (v) { return { label: v + ' マス進む', value: v }; })
+        ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return { label: v + ' マス進む', value: v }; })
         : [{ label: '⚡ 発動する！', value: 1 }]);
       if (ok === null) return false;
     }
@@ -87,7 +87,7 @@
     await this._cutIn(ns.CHARACTERS[p.id].avatar, sk.icon + ' ' + sk.name + '！！', ns.CHARACTERS[p.id].color);
     this.addLog('⚡ ' + p.name + 'の必殺技「' + sk.name + '」が炸裂！', 'highlight');
     if (p.id === 1) {
-      var steps = p.isHuman ? ok : Math.min(8, Math.max(1, ns.getDistance(p.nodeId, st.destinationId)));
+      var steps = p.isHuman ? ok : Math.min(10, Math.max(1, ns.getDistance(p.nodeId, st.destinationId)));
       var tip = round100(300 * steps * this._eco()), from = ns.NODE_MAP[p.nodeId];
       p.money += tip;
       this.renderer.addFloatingText(from.x, from.y, '💨 速達 +' + yen(tip), '#40c4ff');
@@ -113,7 +113,7 @@
       st.players.forEach(function (q) {
         if (q.id === p.id) return;
         if (q.guard > 0) { self.addLog('🛡️ ' + q.name + 'は波をはね返した！', 'good'); return; }
-        var v = round100(Math.max(300 * self._eco(), q.money * 0.05));
+        var v = round100(Math.max(300 * self._eco(), q.money * 0.08));
         q.money -= v;
         sum += v;
       });
@@ -122,7 +122,7 @@
       this.renderer.addFloatingText(n.x, n.y, '+' + yen(sum), '#40c4ff');
       this.addLog('🌊 大波で合計 ' + yen(sum) + ' をさらった！', 'good');
     } else {
-      await this._flyTo(p, this._turtleHub(), false);
+      await this._flyTo(p, this._turtleHub(p), false);
       await this._settleWalk(p, [p.nodeId]);
     }
     this.updateHUD();
@@ -135,20 +135,16 @@
     return false;
   };
 
-  P._turtleHub = function () {
-    var id = ns.nearestHub(this.state.destinationId);
-    return ns.typhoonRegion && ns.NODE_MAP[id].region === ns.typhoonRegion ? null : id;
-  };
+  P._turtleHub = function (p) { return ns.closerTo(this, p.nodeId, 12); };
 
   // COMの必殺技。その番の行動を使い切ったら true
   P._comTrySkill = async function (p) {
     if (p.gauge < GAUGE) return false;
     var st = this.state, d = ns.getDistance(p.nodeId, st.destinationId);
-    if (p.id === 1 && d > 8) return false;
+    if (p.id === 1 && d > 10) return false;
     if (p.id === 0 && st.binbougami.holderId !== p.id && Math.random() < 0.3) return false;
     if (p.id === 3) {
-      var h = this._turtleHub();
-      if (h === null || ns.getDistance(h, st.destinationId) > d - 5) return false;
+      if (d < 9 || ns.getDistance(this._turtleHub(p), st.destinationId) > d - 6) return false;
     }
     return this.useSkill(p);
   };
@@ -260,7 +256,6 @@
     this.renderer.fitNodes([p.nodeId, toId]);
     await this._delay(700);
     p.nodeId = toId;
-    if (e.kind === "air" || e.kind === "sea") this._bgm();
     await this._delay(900);
     this.renderer.focusNode(toId, 0.92);
     this.addLog((air ? '🛫 ' : kb ? '🚂 ' : '⛴️ ') + p.name + 'は【' + ns.NODE_MAP[toId].name + '】へひとっ飛び！', 'highlight');
@@ -294,8 +289,7 @@
       this.showToast('🌀 ' + st.typhoon.region + 'に台風！ 船・飛行機は欠航です');
     }
     if (this.isLastSpurt() && m === 1) {
-      this.addLog('🔥 ラストスパート！ ここから目的地の援助金が2倍！', 'goal');
-      this._banner('🔥', 'ラストスパート！！', '3月の決算まで、目的地の援助金が2倍！');
+      this.addLog('🔥 ラストスパート！ ここから資産と順位はひみつ。目的地の援助金も大幅アップ！', 'goal');
     }
   };
 
@@ -308,12 +302,12 @@
   };
   P._makeQuests = function (p) {
     var self = this, here = ns.NODE_MAP[p.nodeId], out = [], used = {};
-    [[3, 6, '🚌 近場'], [7, 11, '🚀 中距離'], [12, 20, '🌏 大冒険']].forEach(function (rg) {
+    [[5, 10, '🚌 近場'], [11, 19, '🚀 中距離'], [20, 34, '🌏 大冒険']].forEach(function (rg) {
       var c = ns.STATIONS.filter(function (s) { var d = ns.getDistance(p.nodeId, s.id); return d >= rg[0] && d <= rg[1] && s.id !== self.state.destinationId && !used[s.id]; });
       if (!c.length) return;
       var t = pick(c), d = ns.getDistance(p.nodeId, t.id), g = pick(GOODS[here.region] || GOODS['那覇']);
       used[t.id] = 1;
-      out.push({ item: g[0], icon: g[1], toId: t.id, kind: rg[2], dist: d, reward: round100((500 + d * 260) * self._eco()), until: self._monthNo() + 3 + Math.ceil(d / 3) });
+      out.push({ item: g[0], icon: g[1], toId: t.id, kind: rg[2], dist: d, reward: round100((700 + d * 220) * self._eco()), until: self._monthNo() + 3 + Math.ceil(d / 3) });
     });
     return out;
   };
@@ -369,10 +363,10 @@
   P._renderMoveChips = function (ms) {
     var dest = this.state.destinationId, ids = Object.keys(ms.reachable), me = this.state.players[this.state.currentPlayerIndex];
     ids.sort(function (a, b) { return ns.getDistance(a, dest) - ns.getDistance(b, dest); });
-    var icon = { station: '🚌', plus: '🔵', minus: '🔴', card: '🟡', shop: '🟢', nice: '✨', quiz: '🟣', sea: '🌊', sky: '☁️' };
+    var icon = { station: '🚌', plus: '🔵', minus: '🔴', card: '🟡', shop: '🟢', nice: '✨', quiz: '🟣', sea: '🌊', sky: '☁️', happen: '❗', duel: '⚔️', luck: '🎫' };
     this.el.moveChips.innerHTML = ids.slice(0, 6).map(function (id, i) {
       var n = ns.NODE_MAP[id], full = ms.path.concat(ms.reachable[id]), fare = ns.pathFare(full), q = me.quest && full.indexOf(me.quest.toId) !== -1;
-      return '<button class="chip' + (id === dest ? ' chip-goal' : i === 0 ? ' chip-best' : '') + '" data-go="' + id + '">' + (id === dest ? '🎯' : n.isSea ? '🎣' : icon[n.type]) + ' ' + (n.type === 'station' ? n.shortName : n.type === 'sky' ? ns.NODE_MAP[n.id.replace(/^sky_naha_airport_|_\d+$/g, '')].shortName + '方面の空' : n.name.replace(/（.*）/, '')) + (q ? ' 📦' : '') + (fare ? ' <small>✈️' + yen(fare) + '</small>' : '') + ' <small>残' + ns.getDistance(id, dest) + '</small></button>';
+      return '<button class="chip' + (id === dest ? ' chip-goal' : i === 0 ? ' chip-best' : '') + '" data-go="' + id + '">' + (id === dest ? '🎯' : n.isSea ? '🎣' : icon[n.type]) + ' ' + (n.type === 'station' ? n.shortName : n.type === 'sky' ? ns.NODE_MAP[n.id.replace(/^sky_naha_airport_|_\d+$/g, '')].shortName + '方面の空' : n.isWay ? n.shortName : n.name.replace(/（.*）/, '')) + (q ? ' 📦' : '') + (fare ? ' <small>✈️' + yen(fare) + '</small>' : '') + ' <small>残' + ns.getDistance(id, dest) + '</small></button>';
     }).join('');
   };
 
@@ -393,7 +387,7 @@
         ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '−' : '＋') + yen(Math.abs(d)) + '</i></div>';
     }).join('');
     box.classList.add('show');
-    this._recapTimer = setTimeout(function () { box.classList.remove('show'); }, 7000);
+    this._recapTimer = setTimeout(function () { box.classList.remove('show'); }, 9000);
   };
 
   // ---------- はじめてガイド（最初の2回のゲームだけ、手番ごとに1つずつ） ----------
