@@ -1,0 +1,12 @@
+*
+!/.gitignore
+!/index.html
+!/assets/
+!/assets/**/*.jpg
+!/assets/map/
+!/assets/music/
+!/assets/music/*.js
+!/js/
+!/js/*.js
+!/css/
+!/css/*.css

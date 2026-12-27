@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>沖縄バス鉄 〜全島すごろく大冒険〜</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+
+  <!-- ==================== タイトル画面 ==================== -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-card">
+      <div class="title-hero-wrap">
+        <img src="assets/title_hero.jpg" alt="沖縄バス鉄 キービジュアル" class="title-hero-img">
+        <div class="title-logo-overlay">
+          <div class="title-eyebrow">🌺 バス・モノレール・船・飛行機で沖縄の全部の島をめぐるボードゲーム 🚌</div>
+          <h1 class="title-logo">沖縄バス鉄</h1>
+          <div class="title-subtitle">〜 めんそーれ！沖縄全島すごろく大冒険 〜</div>
+        </div>
+      </div>
+
+      <div class="title-setup-grid">
+        <div class="setup-col">
+          <h3 class="setup-heading">⚙️ ゲーム設定</h3>
+          <div class="setup-field">
+            <label for="years-select">プレイ年数</label>
+            <select id="years-select" class="setup-select">
+              <option value="1">1年間（サクッとお試し）</option>
+              <option value="3" selected>3年間（おすすめ！）</option>
+              <option value="5">5年間（じっくり対戦）</option>
+            </select>
+          </div>
+          <div class="setup-field">
+            <label for="diff-select">COMの強さ</label>
+            <select id="diff-select" class="setup-select">
+              <option value="easy">よわい（のんびり）</option>
+              <option value="normal" selected>ふつう（バランス）</option>
+              <option value="hard">つよい（ガチ勝負！）</option>
+            </select>
+          </div>
+          <div class="title-feature-pills">
+            <span>🚌 バス停・港・空港283か所</span>
+            <span>🏢 ご当地物件864件</span>
+            <span>✈️⛴️ 与那国から大東まで全島</span>
+            <span>🚝 ゆいレール・🚕 タクシー</span>
+            <span>🎣 釣り・ハーリー・エイサー</span>
+            <span>⚡ 社長ごとの必殺技</span>
+            <span>❗ 名所の2択イベント</span>
+            <span>🏗️ 夢の大事業12</span>
+            <span>👹 キジムナー貧乏神＆台風大魔王</span>
+          </div>
+        </div>
+
+        <div class="setup-col">
+          <h3 class="setup-heading">👥 参加する社長（4社対戦）</h3>
+          <div id="setup-players" class="setup-players"></div>
+        </div>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-start-game" class="btn-start-big">🚌 ゲームをはじめる！</button>
+        <button id="btn-continue-game" class="btn-continue-big" style="display:none;">📂 つづきから遊ぶ</button>
+        <button id="btn-watch" class="btn-help-big">👀 観戦モード</button>
+        <button id="btn-record" class="btn-help-big">📔 旅の記録帳</button>
+        <button id="btn-title-help" class="btn-help-big">📖 あそびかた</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== メインゲーム画面 ==================== -->
+  <div id="game-screen" class="game-screen" style="display:none;">
+    <!-- 上部ヘッダーバー -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="hud-brand">🚌 沖縄バス鉄</div>
+        <div id="hud-date" class="hud-date">1年目 / 3年　4月</div>
+        <div id="hud-season" class="hud-season">🌸 春</div>
+      </div>
+      <div class="hud-center">
+        <span class="hud-dest-label">🎯 目的地</span>
+        <span id="hud-dest-name" class="hud-dest-name">---</span>
+        <span id="hud-dest-dist" class="hud-dest-dist">あと 0 マス</span>
+        <span id="hud-bonus" class="hud-bonus"></span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-bgm" class="hud-btn">🎵 BGM 入</button>
+        <button id="btn-sound" class="hud-btn">🔊 効果音 入</button>
+        <button id="btn-speed" class="hud-btn">▶ 速度:ふつう</button>
+        <button id="btn-help" class="hud-btn">📖 ルール</button>
+        <button id="btn-save" class="hud-btn">💾 保存</button>
+        <button id="btn-quit" class="hud-btn hud-btn-sub">🏠</button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ（左：沖縄マップ / 右：社長ステータス＆ログ） -->
+    <div class="game-body">
+      <div class="map-stage">
+        <canvas id="map-canvas"></canvas>
+
+        <!-- 左上：現在ターンバナー -->
+        <div id="turn-banner" class="turn-banner">
+          <img id="turn-avatar" src="assets/char_shisa.jpg" class="turn-avatar" alt="">
+          <div class="turn-text">
+            <div id="turn-title" class="turn-title">シーサー社長のターン！</div>
+            <div id="turn-sub" class="turn-sub">現在地: 那覇バスターミナル</div>
+            <div id="turn-quote" class="turn-quote"></div>
+          </div>
+        </div>
+
+        <!-- 左：社長たちの会話まど -->
+        <div id="talk-box" class="talk-box"></div>
+
+        <!-- 上中央：移動ガイドバー（サイコロ後のみ表示） -->
+        <div id="move-guide-bar" class="move-guide-bar" style="display:none;">
+          <span id="move-steps-left" class="steps-badge">あと 5 マス</span>
+          <span class="guide-hint">光るマスか、下のボタンで行き先を選ぼう！</span>
+          <button id="btn-undo-step" class="btn-undo">↩ 1歩戻る</button>
+          <div id="move-chips" class="move-chips"></div>
+        </div>
+
+        <!-- 右上：カメラ操作コントロール -->
+        <div class="map-controls">
+          <button id="btn-cam-current" class="map-ctrl-btn" title="現在の社長を見る">🚌 現在地</button>
+          <button id="btn-cam-dest" class="map-ctrl-btn" title="目的地を見る">🎯 目的地</button>
+          <button id="btn-cam-all" class="map-ctrl-btn" title="沖縄県全体を見る">🗺️ 全体</button>
+          <div class="zoom-pair">
+            <button id="btn-zoom-in" class="map-ctrl-btn" title="拡大">＋</button>
+            <button id="btn-zoom-out" class="map-ctrl-btn" title="縮小">−</button>
+          </div>
+        </div>
+
+        <!-- 右下：全体の小さな地図（クリックでそこへ移動） -->
+        <canvas id="minimap" class="minimap" width="560" height="231" title="クリックした場所を表示"></canvas>
+        <div id="region-banner" class="region-banner"></div>
+
+        <!-- 左下：マップ凡例 -->
+        <div class="map-legend">
+          <span><i class="dot dot-station"></i>バス停(物件)</span>
+          <span><i class="dot dot-plus"></i>プラス</span>
+          <span><i class="dot dot-minus"></i>マイナス</span>
+          <span><i class="dot dot-card"></i>カード</span>
+          <span><i class="dot dot-shop"></i>売場</span>
+          <span><i class="dot dot-hw"></i>高速道路</span>
+          <span><i class="dot dot-quiz"></i>クイズ</span>
+          <span>🎣 海上駅</span>
+          <span>❗ イベント</span>
+          <span>🏗️ 大事業</span>
+          <span>🚝 ゆいレール</span>
+          <span>⚓ 船のりば</span>
+          <span>✈️ 空港</span>
+        </div>
+
+        <!-- 下中央：アクションパネル（人間プレイヤーのコマンド時） -->
+        <div id="action-panel" class="action-panel" style="display:none;">
+          <button id="btn-roll-dice" class="action-btn action-dice">
+            <span class="ab-icon">🎲</span>
+            <span class="ab-label">サイコロ</span>
+          </button>
+          <button id="btn-ride" class="action-btn action-ride">
+            <span class="ab-icon">🚕</span>
+            <span class="ab-label">乗り物</span>
+          </button>
+          <button id="btn-use-card" class="action-btn action-card">
+            <span class="ab-icon">🃏</span>
+            <span class="ab-label">カード <span id="card-count-badge" class="ab-badge">2/8</span></span>
+          </button>
+          <button id="btn-skill" class="action-btn action-skill">
+            <span class="ab-icon">⚡</span>
+            <span class="ab-label" id="skill-label">必殺技</span>
+          </button>
+          <button id="btn-quest" class="action-btn action-quest">
+            <span class="ab-icon">📦</span>
+            <span class="ab-label">依頼</span>
+          </button>
+          <button id="btn-assets-modal" class="action-btn action-assets">
+            <span class="ab-icon">🏢</span>
+            <span class="ab-label">資産</span>
+          </button>
+        </div>
+        <!-- 早送りしたCOMの動きのまとめ -->
+        <div id="com-recap" class="com-recap"></div>
+        <!-- COMの番に出る早送りボタン -->
+        <button id="btn-skip-com" class="skip-com" style="display:none;">⏩ COMの番を早送り <small>Space</small></button>
+        <!-- 観戦モードの操作（watch.js） -->
+        <div id="watch-bar" class="watch-bar" style="display:none;"></div>
+        <!-- はじめてガイド（サイコロなどのボタンの上に出る） -->
+        <div id="guide-tip" class="guide-tip" style="display:none;"></div>
+      </div>
+
+      <!-- 右サイドバー -->
+      <aside class="side-panel">
+        <div class="side-section">
+          <div class="side-title">🏆 社長ランキング</div>
+          <div id="players-list" class="players-list"></div>
+        </div>
+        <div class="side-section">
+          <div class="side-title">📔 ミッション <button id="btn-stamps" class="mini-btn">スタンプ帳</button></div>
+          <div id="mission-box" class="mission-box"></div>
+        </div>
+        <div class="side-section side-log-section">
+          <div class="side-title">📢 沖縄バス鉄ニュース</div>
+          <div id="news-log" class="news-log"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ホバーツールチップ -->
+  <div id="map-tooltip" class="map-tooltip" style="display:none;"></div>
+
+  <!-- サイコロ演出オーバーレイ -->
+  <div id="dice-overlay" class="dice-overlay">
+    <div class="dice-stage">
+      <div id="dice-container" class="dice-container"></div>
+      <div id="dice-total-text" class="dice-total-text">コロコロ…</div>
+    </div>
+  </div>
+
+  <!-- 汎用モーダル -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <!-- スクリプト（file:// 直開き対応のためクラシック読み込み） -->
+  <script src="js/worldData.js"></script>
+  <script src="js/worldData2.js"></script>
+  <script src="js/mapGeo.js"></script>
+  <script src="js/mapData.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/fun.js"></script>
+  <script src="js/talk.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/show.js"></script>
+  <script src="js/transit.js"></script>
+  <script src="js/watch.js"></script>
+  <script src="js/mobile.js"></script>
+</body>
+</html>
